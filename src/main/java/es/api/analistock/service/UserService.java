@@ -1,0 +1,57 @@
+package es.api.analistock.service;
+
+import java.util.List;
+
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import es.api.analistock.model.User;
+import es.api.analistock.repository.UserRepository;
+
+@Service
+public class UserService implements UserDetailsService{
+
+	private final UserRepository userRepository;
+	private final PasswordEncoder encoder;
+	
+	public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+		this.userRepository = userRepository;
+		this.encoder = passwordEncoder;
+	}
+	
+	@Override
+	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+		
+		try {
+		
+			List<User> users = this.userRepository.findByUsernameOrEmail(username, username);
+		
+		
+			if(users==null || users.size()!=1) {
+				throw new UsernameNotFoundException("Credenciales Inválidas");
+			}
+			
+			return users.get(0);
+		
+		}catch(UsernameNotFoundException u) {
+			throw u;
+		}
+	}
+	
+	public void encodePasswords() {
+		try {
+			List<User> users = this.userRepository.getAllUsers();
+			
+			users.forEach(u ->{
+				u.setPassword(encoder.encode(u.getPassword()));
+				this.userRepository.save(u);
+			});
+		}catch(Exception e) {
+			throw e;
+		}
+	}
+
+}
