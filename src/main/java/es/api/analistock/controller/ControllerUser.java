@@ -3,6 +3,7 @@ package es.api.analistock.controller;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.api.analistock.dto.user.LoginRequest;
+import es.api.analistock.dto.user.RegisterRequest;
+import es.api.analistock.dto.user.RegisterResponse;
 import es.api.analistock.exception.UserException;
 import es.api.analistock.model.User;
 import es.api.analistock.security.JwtUtil;
@@ -68,6 +71,24 @@ public class ControllerUser {
 		    );
 
 		    return ResponseEntity.ok(Map.of("token", token));
-		 
+	}
+	
+	@PostMapping("/register")
+	public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request, BindingResult bindingResult){
+		
+		if(bindingResult.hasErrors()) {
+			List<String> errors = bindingResult.getFieldErrors()
+									.stream()
+									.map( error -> error.getField() + ":" + error.getDefaultMessage())
+									.toList();
+			throw new UserException(errors);
+		}
+		
+		User savedUser = this.serviceUser.registrerUser(request);
+		RegisterResponse response = new RegisterResponse(savedUser.getUsername(), savedUser.getFullName(),
+														 savedUser.getEmail(), savedUser.getAge(),
+														 savedUser.getSex(), savedUser.getRole());
+		
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 }

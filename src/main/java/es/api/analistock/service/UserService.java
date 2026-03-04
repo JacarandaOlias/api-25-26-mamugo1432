@@ -1,5 +1,6 @@
 package es.api.analistock.service;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.security.core.userdetails.UserDetails;
@@ -8,6 +9,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import es.api.analistock.dto.user.RegisterRequest;
+import es.api.analistock.exception.DatabaseException;
 import es.api.analistock.model.User;
 import es.api.analistock.repository.UserRepository;
 
@@ -39,6 +42,40 @@ public class UserService implements UserDetailsService{
 		}catch(UsernameNotFoundException u) {
 			throw u;
 		}
+	}
+	
+	public User registrerUser(RegisterRequest userRequest) {
+		
+		User newUser = new User();
+		newUser.setUsername(createUsername(userRequest.fullName()));
+		newUser.setPassword(this.encoder.encode(userRequest.password()));
+		newUser.setFullName(userRequest.fullName());
+		newUser.setAge(userRequest.age());
+		newUser.setEmail(userRequest.email());
+		newUser.setSex(userRequest.sex());
+		newUser.setRole("USER");
+		
+		try {
+			return this.userRepository.save(newUser);
+		}catch(DatabaseException d) {
+			throw d;
+		}
+	}
+	
+	
+	public String createUsername(String fullName) {
+		
+	 String username="";
+		
+		 String[] splitedName = fullName.toLowerCase().split(" ");
+		
+		 for(String word : splitedName) {
+			 username+= word.substring(0, 2);
+		 }
+		 
+		 int randomNumber = (int) (Math.random()*Math.pow(10, 4));
+		 
+		 return username + randomNumber;
 	}
 	
 	public void encodePasswords() {
