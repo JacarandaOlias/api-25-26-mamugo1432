@@ -1,6 +1,7 @@
 package es.api.analistock.controller;
 
 import java.util.List;
+
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -12,6 +13,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.api.analistock.dto.user.LoginRequest;
@@ -90,5 +92,16 @@ public class ControllerUser {
 														 savedUser.getSex(), savedUser.getRole());
 		
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
+	
+	@GetMapping("/verifyToken")
+	public ResponseEntity<Map<String,Boolean>> verifyToken(@RequestHeader("Authorization") String header){
+		
+		String token = header.substring(7);
+		
+		boolean isValid = this.jwtUtil.isTokenValid(token);
+		
+		return ResponseEntity.ok(Map.of("isValid", isValid));
+		
 	}
 }

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import es.api.analistock.dto.user.RegisterRequest;
 import es.api.analistock.exception.DatabaseException;
+import es.api.analistock.exception.UserException;
 import es.api.analistock.model.User;
 import es.api.analistock.repository.UserRepository;
 
@@ -47,7 +48,14 @@ public class UserService implements UserDetailsService{
 	public User registrerUser(RegisterRequest userRequest) {
 		
 		User newUser = new User();
-		newUser.setUsername(createUsername(userRequest.fullName()));
+		
+		String username = createUsername(userRequest.fullName());
+		
+		while(this.existsUsernameInDB(username)) {
+			username=createUsername(userRequest.fullName());
+		}
+		
+		newUser.setUsername(username);
 		newUser.setPassword(this.encoder.encode(userRequest.password()));
 		newUser.setFullName(userRequest.fullName());
 		newUser.setAge(userRequest.age());
@@ -62,8 +70,20 @@ public class UserService implements UserDetailsService{
 		}
 	}
 	
+	private Boolean existsUsernameInDB(String username) {
+		try {
+			
+			List<User> users = this.userRepository.findByUsername(username);
+			
+			if(users.size()>1) throw new Exception();
+			
+			return users.size()==1;
+		}catch(Exception e) {
+			throw new UserException(List.of("Se ha producido un error al comprobar si el usuario existe en la base de datos"));
+		}
+	}
 	
-	public String createUsername(String fullName) {
+	private String createUsername(String fullName) {
 		
 	 String username="";
 		

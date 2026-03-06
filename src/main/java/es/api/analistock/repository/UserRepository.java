@@ -13,4 +13,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 	
 	@Query(value = "SELECT * FROM Usuario u", nativeQuery = true)
 	public List<User> getAllUsers();
+	
+	public List<User> findByUsername(String username);
 }
