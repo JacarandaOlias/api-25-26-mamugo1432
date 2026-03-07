@@ -9,11 +9,11 @@ import jakarta.validation.constraints.Pattern;
 
 public record RegisterRequest(
 	
-	@NotBlank(message="La contraseña no debe estar vacía")
-	String password,
+	@NotBlank(message="El username no debe estar vacío")
+	String username,
 	
 	@NotBlank(message="La contraseña no debe estar vacía")
-	String confirmPassword,
+	String password,
 	
 	@NotBlank(message="El nombre completo no puede estar vacío")
 	String fullName,
@@ -31,10 +31,5 @@ public record RegisterRequest(
 	String sex
 	) 
 {
-	
-	@AssertTrue(message="Los campos contraseña y confirmContraseña deben ser iguales")
-	public  boolean arePasswordsEquals() {
-		return this.confirmPassword.equals(this.password);
-	}
 	
 }

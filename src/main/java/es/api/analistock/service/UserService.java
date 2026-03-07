@@ -28,9 +28,7 @@ public class UserService implements UserDetailsService{
 	
 	@Override
 	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-		
-		try {
-		
+		 
 			List<User> users = this.userRepository.findByUsernameOrEmail(username, username);
 		
 		
@@ -39,23 +37,17 @@ public class UserService implements UserDetailsService{
 			}
 			
 			return users.get(0);
-		
-		}catch(UsernameNotFoundException u) {
-			throw u;
-		}
 	}
 	
 	public User registrerUser(RegisterRequest userRequest) {
 		
 		User newUser = new User();
+		try {
+			
+		this.existsUsernameInDB(userRequest.username());
+		this.existsEmailInDB(userRequest.email());
 		
-		String username = createUsername(userRequest.fullName());
-		
-		while(this.existsUsernameInDB(username)) {
-			username=createUsername(userRequest.fullName());
-		}
-		
-		newUser.setUsername(username);
+		newUser.setUsername(userRequest.username());
 		newUser.setPassword(this.encoder.encode(userRequest.password()));
 		newUser.setFullName(userRequest.fullName());
 		newUser.setAge(userRequest.age());
@@ -63,10 +55,10 @@ public class UserService implements UserDetailsService{
 		newUser.setSex(userRequest.sex());
 		newUser.setRole("USER");
 		
-		try {
+		
 			return this.userRepository.save(newUser);
-		}catch(DatabaseException d) {
-			throw d;
+		}catch(UserException e) {
+			throw new UserException(e.getMessages());
 		}
 	}
 	
@@ -79,23 +71,21 @@ public class UserService implements UserDetailsService{
 			
 			return users.size()==1;
 		}catch(Exception e) {
-			throw new UserException(List.of("Se ha producido un error al comprobar si el usuario existe en la base de datos"));
+			throw new UserException(List.of("El username ya existe en la base de datos"));
 		}
 	}
 	
-	private String createUsername(String fullName) {
-		
-	 String username="";
-		
-		 String[] splitedName = fullName.toLowerCase().split(" ");
-		
-		 for(String word : splitedName) {
-			 username+= word.substring(0, 2);
-		 }
-		 
-		 int randomNumber = (int) (Math.random()*Math.pow(10, 4));
-		 
-		 return username + randomNumber;
+	private Boolean existsEmailInDB(String email) {
+		try {
+			
+			List<User> users = this.userRepository.findByEmail(email);
+			
+			if(users.size()>1) throw new Exception();
+			
+			return users.size()==1;
+		}catch(Exception e) {
+			throw new UserException(List.of("El email ya existe en la base de datos"));
+		}
 	}
 	
 	public void encodePasswords() {
