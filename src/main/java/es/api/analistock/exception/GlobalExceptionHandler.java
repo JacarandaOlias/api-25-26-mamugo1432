@@ -39,16 +39,25 @@ public class GlobalExceptionHandler {
 		}
 		
 	@ExceptionHandler(UserException.class)
-	public ResponseEntity<ApiError> UserException(UserException ex, HttpServletRequest request) {
+	public ResponseEntity<ApiError> handleUserException(UserException ex, HttpServletRequest request) {
 
 			ApiError error = new ApiError(HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(),
 					ex.getMessages(), request.getRequestURI());
 
 			return ResponseEntity.badRequest().body(error);
 		}
+	
+	@ExceptionHandler(UserNotFoundException.class)
+	public ResponseEntity<ApiError> handleUserNotFoundException(UserNotFoundException ex, HttpServletRequest request) {
+
+			ApiError error = new ApiError(HttpStatus.NOT_FOUND.value(), HttpStatus.NOT_FOUND.getReasonPhrase(),
+					ex.getMessages(), request.getRequestURI());
+
+			return ResponseEntity.status(404).body(error);
+		}
 		
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-	public ResponseEntity<ApiError> HttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+	public ResponseEntity<ApiError> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
 
 		ApiError error = new ApiError(HttpStatus.METHOD_NOT_ALLOWED.value(), HttpStatus.METHOD_NOT_ALLOWED.getReasonPhrase(),
 				List.of("Método HTTP no soportado para este endpoint."), request.getRequestURI());
@@ -57,7 +66,7 @@ public class GlobalExceptionHandler {
 	}
 
 	@ExceptionHandler(MissingRequestHeaderException.class)
-	public ResponseEntity<ApiError> MissingRequestHeaderException(MissingRequestHeaderException ex, HttpServletRequest request) {
+	public ResponseEntity<ApiError> handleMissingRequestHeaderException(MissingRequestHeaderException ex, HttpServletRequest request) {
 
 		ApiError error = new ApiError(HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(),
 				List.of(ex.getMessage()), request.getRequestURI());
@@ -81,6 +90,15 @@ public class GlobalExceptionHandler {
 
 		ApiError error = new ApiError(HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(),
 				List.of("Datos inválidos: " + ex.getMessage()), request.getRequestURI());
+
+		return ResponseEntity.badRequest().body(error);
+	}
+	
+	@ExceptionHandler(NumberFormatException.class)
+	public ResponseEntity<ApiError> handleNumberFormatException(NumberFormatException ex, HttpServletRequest request) {
+
+		ApiError error = new ApiError(HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(),
+				List.of("Error al parsear los datos a tipo numérico"), request.getRequestURI());
 
 		return ResponseEntity.badRequest().body(error);
 	}

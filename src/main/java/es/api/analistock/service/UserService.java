@@ -1,104 +1,97 @@
 package es.api.analistock.service;
 
-import java.util.Arrays;
 import java.util.List;
 
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import es.api.analistock.dto.user.RegisterRequest;
+import es.api.analistock.dto.user.EditUserRequest;
+import es.api.analistock.dto.user.UserDTO;
 import es.api.analistock.exception.DatabaseException;
 import es.api.analistock.exception.UserException;
+import es.api.analistock.exception.UserNotFoundException;
 import es.api.analistock.model.User;
 import es.api.analistock.repository.UserRepository;
 
 @Service
-public class UserService implements UserDetailsService{
+public class UserService {
 
 	private final UserRepository userRepository;
 	private final PasswordEncoder encoder;
+	private final UserAuthService userAuthService;
 	
-	public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+	public UserService(UserRepository userRepository, PasswordEncoder encoder, UserAuthService userAuthService) {
 		this.userRepository = userRepository;
-		this.encoder = passwordEncoder;
+		this.encoder = encoder;
+		this.userAuthService = userAuthService; 
 	}
 	
-	@Override
-	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-		 
-			List<User> users = this.userRepository.findByUsernameOrEmail(username, username);
+	public UserDTO toDTO(User user) {
+	
+		UserDTO userDto = new UserDTO();
 		
+		userDto.setIdUser(user.getIdUser());
+		userDto.setUsername(user.getUsername());
+		userDto.setEmail(user.getEmail());
+		userDto.setRiskProfile(user.getRiskProfile());
+		userDto.setRole(user.getRole());
 		
-			if(users==null || users.size()!=1) {
-				throw new UsernameNotFoundException("Credenciales Inválidas");
-			}
-			
-			return users.get(0);
+		return userDto;
 	}
 	
-	public User registrerUser(RegisterRequest userRequest) {
+	public Page<User> findAll(Integer pageNum, Integer pageSize) throws DatabaseException{
+        try {
+            Pageable pageable = PageRequest.of(pageNum -1, pageSize);
+            return this.userRepository.findAll(pageable);
+        } catch (Exception e) {
+            throw new DatabaseException();
+        }
+    }
+	
+	public User getUserById(Long idUser) {
+		return this.userRepository.findById(idUser).orElseThrow(() -> new UserNotFoundException(List.of("No se ha encontrado un usuario con el id proporcionado")));
+	}
+	
+	public User changePassword(Long idUser, String currentPassword, String newPassword) {
 		
-		User newUser = new User();
-		try {
-			
-		this.existsUsernameInDB(userRequest.username());
-		this.existsEmailInDB(userRequest.email());
+		User user = this.getUserById(idUser);
 		
-		newUser.setUsername(userRequest.username());
-		newUser.setPassword(this.encoder.encode(userRequest.password()));
-		newUser.setFullName(userRequest.fullName());
-		newUser.setAge(userRequest.age());
-		newUser.setEmail(userRequest.email());
-		newUser.setSex(userRequest.sex());
-		newUser.setRole("USER");
-		
-		
-			return this.userRepository.save(newUser);
-		}catch(UserException e) {
-			throw new UserException(e.getMessages());
+		if(!this.encoder.matches(currentPassword, user.getPassword())) {
+			throw new UserException(List.of("La contraseña actual proporcionada no corresponde con la almacenada para el usuario con id " + idUser));
 		}
+		
+		user.setPassword(this.encoder.encode(newPassword));
+		
+		return this.userRepository.save(user);
+		
 	}
 	
-	private Boolean existsUsernameInDB(String username) {
-		try {
-			
-			List<User> users = this.userRepository.findByUsername(username);
-			
-			if(users.size()>1) throw new Exception();
-			
-			return users.size()==1;
-		}catch(Exception e) {
-			throw new UserException(List.of("El username ya existe en la base de datos"));
-		}
+	public void deleteUser(Long id) {
+		
+		User user = this.getUserById(id);
+		this.userRepository.deleteById(id);
 	}
 	
-	private Boolean existsEmailInDB(String email) {
-		try {
-			
-			List<User> users = this.userRepository.findByEmail(email);
-			
-			if(users.size()>1) throw new Exception();
-			
-			return users.size()==1;
-		}catch(Exception e) {
-			throw new UserException(List.of("El email ya existe en la base de datos"));
-		}
+	public User editUser(Long idUser, EditUserRequest userInfo) {
+		
+		User user = this.getUserById(idUser);
+		
+		this.userAuthService.existsEmailInDB(userInfo.email());
+		this.userAuthService.existsUsernameInDB(userInfo.username());
+		
+		user.setUsername(userInfo.username());
+		user.setFullName(userInfo.fullName());
+		user.setAge(userInfo.age());
+		user.setEmail(userInfo.email());
+		user.setSex(userInfo.sex());
+		
+		return this.userRepository.save(user);
+		
 	}
 	
-	public void encodePasswords() {
-		try {
-			List<User> users = this.userRepository.getAllUsers();
-			
-			users.forEach(u ->{
-				u.setPassword(encoder.encode(u.getPassword()));
-				this.userRepository.save(u);
-			});
-		}catch(Exception e) {
-			throw e;
-		}
-	}
-
+	
+	
 }

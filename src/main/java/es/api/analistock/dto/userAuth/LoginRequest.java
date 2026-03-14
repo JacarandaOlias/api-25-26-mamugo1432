@@ -1,4 +1,4 @@
-package es.api.analistock.dto.user;
+package es.api.analistock.dto.userAuth;
 
 import jakarta.validation.constraints.NotBlank;
 

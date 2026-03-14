@@ -1,53 +1,65 @@
 package es.api.analistock.controller;
 
 import java.util.List;
-
 import java.util.Map;
+import java.util.Optional;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.api.analistock.dto.user.LoginRequest;
-import es.api.analistock.dto.user.RegisterRequest;
-import es.api.analistock.dto.user.RegisterResponse;
+import es.api.analistock.dto.user.EditPasswordRequest;
+import es.api.analistock.dto.user.EditUserRequest;
+import es.api.analistock.dto.user.EditUserResponse;
+import es.api.analistock.dto.user.UserDTO;
+import es.api.analistock.exception.DatabaseException;
 import es.api.analistock.exception.UserException;
 import es.api.analistock.model.User;
-import es.api.analistock.security.JwtUtil;
 import es.api.analistock.service.UserService;
 import jakarta.validation.Valid;
 
 @RestController
 public class ControllerUser {
 
-	private final UserService serviceUser;
-	private final AuthenticationManager authenticationManager;
-	private final JwtUtil jwtUtil;
+	private final UserService userService;
 	
-	public ControllerUser(UserService serviceUser, AuthenticationManager authenticationManager, JwtUtil jwtUtil) {
-		super();
-		this.serviceUser = serviceUser;
-		this.authenticationManager = authenticationManager;
-		this.jwtUtil = jwtUtil;
+	public ControllerUser(UserService userService) {
+		this.userService = userService;
 	}
 	
-	/*
-	@GetMapping("/")
-	public void encodePasswords() {
-		this.serviceUser.encodePasswords();
-	}
-	*/
 	
-	@PostMapping("/login")
-	public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, BindingResult bindingResult){
+	@GetMapping("/users")
+	public ResponseEntity<?> getUsers(@RequestParam("pageNum") Optional<String> pageNumParam, @RequestParam("pageSize") Optional<String> pageSizeParam) throws IllegalArgumentException, NumberFormatException, DatabaseException{
+		
+			String pageNumString = pageNumParam.orElseThrow(() -> new IllegalArgumentException("No se ha enviado el número de la página"));
+			String pageSizeString = pageSizeParam.orElseThrow(() -> new IllegalArgumentException("No se ha enviado el tamaño de la página"));
+			
+			
+			Integer pageNum = Integer.parseInt(pageNumString);
+			Integer pageSize = Integer.parseInt(pageSizeString);
+			
+			if(pageNum<1) throw new IllegalArgumentException("El número de la página debe ser mayor a 1");
+			
+			List<User> users = userService.findAll(pageNum, pageSize).toList();
+			
+			List<UserDTO> usersDto = users.stream().map(u -> this.userService.toDTO(u)).toList();
+			
+			return ResponseEntity.ok(Map.of("users", usersDto));
+			
+	}
+	
+	@PatchMapping("/users/editPassword/{id}")
+	public ResponseEntity<?> changePasswordUser(@PathVariable("id") String idUserParam,  @Valid @RequestBody EditPasswordRequest request, BindingResult bindingResult){
+		
 		
 		if(bindingResult.hasErrors()) {
 			List<String> errors = bindingResult.getFieldErrors()
@@ -57,51 +69,44 @@ public class ControllerUser {
 			throw new UserException(errors);
 		}
 		
-		Authentication authentication = authenticationManager.authenticate(
-	            new UsernamePasswordAuthenticationToken(
-	                    request.username(),
-	                    request.password()
-	            )
-	    );
+		Long idUser = Long.parseLong(idUserParam);
 		
-		 User user = (User) authentication.getPrincipal();
-		 
-		 String token = jwtUtil.generateToken(
-		            user.getUsername(),
-		            user.getEmail(),
-		            user.getRole()
-		    );
+		this.userService.changePassword(idUser, request.currentPassword(), request.newPassword());
+		
+		return ResponseEntity.ok(Map.of("hasChanged", true));
+		
+		
+	}
+	
+	
+	@DeleteMapping("/users/delete/{id}")
+	public ResponseEntity<?> deleteUser(@PathVariable("id") String idParam){
+		
+		Long id = Long.parseLong(idParam);
+		this.userService.deleteUser(id);
+		return ResponseEntity.ok().body(Map.of("message", "Usuario con id "+id+" eliminado con éxito"));
+			
+	}
+	
+	@PutMapping("/users/edit/{id}")
+	public ResponseEntity<?> editUser(@PathVariable("id") String idParam, @Valid @RequestBody EditUserRequest editUserInfo, BindingResult bindingResult){
+		
+		if(bindingResult.hasErrors()) {
+			List<String> errors = bindingResult.getFieldErrors()
+									.stream()
+									.map( error -> error.getField() + ":" + error.getDefaultMessage())
+									.toList();
+			throw new UserException(errors);
+		}
+		
+		Long id = Long.parseLong(idParam);
+		User user = this.userService.editUser(id, editUserInfo);
+		EditUserResponse response = new EditUserResponse(user.getIdUser(), user.getUsername(),
+														 user.getFullName(), user.getEmail(),
+														 user.getAge(), user.getSex());
+		
+		return ResponseEntity.ok().body(response);
+	}
+	
+	}
 
-		    return ResponseEntity.ok(Map.of("token", token));
-	}
-	
-	@PostMapping("/register")
-	public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request, BindingResult bindingResult){
-		
-		if(bindingResult.hasErrors()) {
-			List<String> errors = bindingResult.getFieldErrors()
-									.stream()
-									.map( error -> error.getField() + ":" + error.getDefaultMessage())
-									.toList();
-			throw new UserException(errors);
-		}
-		
-		User savedUser = this.serviceUser.registrerUser(request);
-		RegisterResponse response = new RegisterResponse(savedUser.getUsername(), savedUser.getFullName(),
-														 savedUser.getEmail(), savedUser.getAge(),
-														 savedUser.getSex(), savedUser.getRole());
-		
-		return ResponseEntity.status(HttpStatus.CREATED).body(response);
-	}
-	
-	@GetMapping("/verifyToken")
-	public ResponseEntity<Map<String,Boolean>> verifyToken(@RequestHeader("Authorization") String header){
-		
-		String token = header.substring(7);
-		
-		boolean isValid = this.jwtUtil.isTokenValid(token);
-		
-		return ResponseEntity.ok(Map.of("isValid", isValid));
-		
-	}
-}

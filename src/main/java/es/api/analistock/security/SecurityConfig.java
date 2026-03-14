@@ -72,6 +72,8 @@ public class SecurityConfig implements WebMvcConfigurer{
          
             .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
             .requestMatchers("/register", "/login", "/verifyToken", "/error").permitAll()
+            .requestMatchers("/users", "/users/editPassword/**").hasRole("ADMIN")
+            .requestMatchers("/users/edit/**", "/users/delete/**").hasAnyRole("USER", "ADMIN")
            /* .requestMatchers(HttpMethod.GET, "/elements/**").hasAnyRole("USER", "ADMIN")
             .requestMatchers(HttpMethod.POST, "/elements/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.PUT, "/elements/**").hasRole("ADMIN")
