@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.api.analistock.dto.userAuth.LoginRequest;
 import es.api.analistock.dto.userAuth.RegisterRequest;
 import es.api.analistock.dto.userAuth.RegisterResponse;
-import es.api.analistock.exception.UserException;
+import es.api.analistock.exception.user.UserException;
 import es.api.analistock.model.User;
 import es.api.analistock.security.JwtUtil;
 import es.api.analistock.service.UserAuthService;

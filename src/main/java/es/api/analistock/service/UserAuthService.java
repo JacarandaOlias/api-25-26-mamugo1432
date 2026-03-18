@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 
 import es.api.analistock.dto.userAuth.RegisterRequest;
 import es.api.analistock.exception.DatabaseException;
-import es.api.analistock.exception.UserException;
+import es.api.analistock.exception.user.UserException;
 import es.api.analistock.model.User;
 import es.api.analistock.repository.UserRepository;
 
@@ -44,8 +44,14 @@ public class UserAuthService implements UserDetailsService{
 		User newUser = new User();
 		try {
 			
-		this.existsUsernameInDB(userRequest.username());
-		this.existsEmailInDB(userRequest.email());
+		if(this.existsUsernameInDB(userRequest.username())) {
+			throw new UserException(List.of("El username introducido ya existe en la base de datos"));
+		};
+		
+		
+		if(this.existsEmailInDB(userRequest.email())) {
+			throw new UserException(List.of("El email introducido ya existe en la base de datos"));
+		}
 		
 		newUser.setUsername(userRequest.username());
 		newUser.setPassword(this.encoder.encode(userRequest.password()));
@@ -62,28 +68,22 @@ public class UserAuthService implements UserDetailsService{
 		}
 	}
 	
-	public void existsUsernameInDB(String username) {
-		try {
+	public boolean existsUsernameInDB(String username) {
 			
 			List<User> users = this.userRepository.findByUsername(username);
 			
-			if(!users.isEmpty()) throw new Exception();
+			if(users.size()>1) throw new UserException(List.of("Existe más de un registro con ese username. Error de Base de Datos, contacte con el administrador"));
 
-		}catch(Exception e) {
-			throw new UserException(List.of("El username ya existe en la base de datos"));
-		}
+			return !users.isEmpty();
 	}
 	
-	public void existsEmailInDB(String email) {
-		try {
+	public boolean existsEmailInDB(String email) {
 			
 			List<User> users = this.userRepository.findByEmail(email);
 			
-			if(!users.isEmpty()) throw new Exception();
+			if(users.size()>1) throw new UserException(List.of("Existe más de un registro con ese email. Error de Base de Datos, contacte con el administrador"));
 
-		}catch(Exception e) {
-			throw new UserException(List.of("El email ya existe en la base de datos"));
-		}
+			return !users.isEmpty();	
 	}
 	
 	public void encodePasswords() {

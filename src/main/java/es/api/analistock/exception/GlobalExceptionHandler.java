@@ -1,5 +1,6 @@
 package es.api.analistock.exception;
 
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -11,6 +12,13 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import es.api.analistock.exception.*;
+import es.api.analistock.exception.advice.AdviceException;
+import es.api.analistock.exception.advice.AdviceNotFoundException;
+import es.api.analistock.exception.author.AuthorException;
+import es.api.analistock.exception.author.AuthorNotFoundException;
+import es.api.analistock.exception.user.UserException;
+import es.api.analistock.exception.user.UserNotFoundException;
+
 import org.springframework.web.bind.MissingRequestHeaderException;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,15 +36,27 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
     }
 	
-	//400 error en JSON
 		@ExceptionHandler(HttpMessageNotReadableException.class)
 		public ResponseEntity<ApiError> handleJsonParseError(HttpMessageNotReadableException ex,  HttpServletRequest request) {
+			
+			String message = "El JSON enviado no es válido";
+			   
+			
+			/*	Comprueba si una de las excepciones que provocan el error es DateTimeParseException, si es
+			 * así, el mensaje de error es diferente.	*/
+			
+			if (ex.getCause().getCause() instanceof java.time.format.DateTimeParseException) {
+			            message = "La fecha debe tener formato yyyy-MM-dd";
+			        }
+			 
+			
 		    ApiError error = new ApiError(HttpStatus.BAD_REQUEST.value(),HttpStatus.BAD_REQUEST.getReasonPhrase(),
-		            List.of("El JSON enviado no es válido"),request.getRequestURI()
+		            List.of(message),request.getRequestURI()
 		    );
-
+		    
 		    return ResponseEntity.badRequest().body(error);
 		}
+		
 		
 	@ExceptionHandler(UserException.class)
 	public ResponseEntity<ApiError> handleUserException(UserException ex, HttpServletRequest request) {
@@ -55,7 +75,45 @@ public class GlobalExceptionHandler {
 
 			return ResponseEntity.status(404).body(error);
 		}
-		
+	
+	
+	@ExceptionHandler(AdviceException.class)
+	public ResponseEntity<ApiError> handleAdviceException(AdviceException ex, HttpServletRequest request) {
+
+			ApiError error = new ApiError(HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(),
+					ex.getMessages(), request.getRequestURI());
+
+			return ResponseEntity.badRequest().body(error);
+		}
+	
+	@ExceptionHandler(AdviceNotFoundException.class)
+	public ResponseEntity<ApiError> handleAdviceNotFoundException(AdviceNotFoundException ex, HttpServletRequest request) {
+
+			ApiError error = new ApiError(HttpStatus.NOT_FOUND.value(), HttpStatus.NOT_FOUND.getReasonPhrase(),
+					ex.getMessages(), request.getRequestURI());
+
+			return ResponseEntity.status(404).body(error);
+		}
+	
+	@ExceptionHandler(AuthorException.class)
+	public ResponseEntity<ApiError> handleAuthorException(AuthorException ex, HttpServletRequest request) {
+
+			ApiError error = new ApiError(HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(),
+					ex.getMessages(), request.getRequestURI());
+
+			return ResponseEntity.badRequest().body(error);
+		}
+	
+	@ExceptionHandler(AuthorNotFoundException.class)
+	public ResponseEntity<ApiError> handleAuthorNotFoundException(AuthorNotFoundException ex, HttpServletRequest request) {
+
+			ApiError error = new ApiError(HttpStatus.NOT_FOUND.value(), HttpStatus.NOT_FOUND.getReasonPhrase(),
+					ex.getMessages(), request.getRequestURI());
+
+			return ResponseEntity.status(404).body(error);
+		}
+	
+	
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
 	public ResponseEntity<ApiError> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
 

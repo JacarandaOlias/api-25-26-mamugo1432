@@ -1,14 +1,14 @@
-package es.api.analistock.exception;
+package es.api.analistock.exception.author;
 
 import java.util.List;
 
-public class UserNotFoundException extends RuntimeException{
+public class AuthorNotFoundException extends RuntimeException{
 
 
 	private static final long serialVersionUID = 1L;
 	private List<String> messages;
 	
-	public UserNotFoundException(List<String> messages) {
+	public AuthorNotFoundException(List<String> messages) {
 		this.messages = messages;
 	}
 

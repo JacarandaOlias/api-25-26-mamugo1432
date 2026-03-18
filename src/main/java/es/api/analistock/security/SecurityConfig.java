@@ -74,7 +74,9 @@ public class SecurityConfig implements WebMvcConfigurer{
             .requestMatchers("/register", "/login", "/verifyToken", "/error").permitAll()
             .requestMatchers("/users", "/users/editPassword/**").hasRole("ADMIN")
             .requestMatchers("/users/edit/**", "/users/delete/**").hasAnyRole("USER", "ADMIN")
-           /* .requestMatchers(HttpMethod.GET, "/elements/**").hasAnyRole("USER", "ADMIN")
+            .requestMatchers("/advices").hasAnyRole("USER", "ADMIN")
+            .requestMatchers("/advices/edit/**", "/advices/delete/**", "/advices/create/**").hasRole("ADMIN")
+            /* .requestMatchers(HttpMethod.GET, "/elements/**").hasAnyRole("USER", "ADMIN")
             .requestMatchers(HttpMethod.POST, "/elements/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.PUT, "/elements/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.DELETE, "/elements/**").hasRole("ADMIN")*/

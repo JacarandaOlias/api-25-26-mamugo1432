@@ -1,4 +1,4 @@
-package es.api.analistock.exception;
+package es.api.analistock.exception.user;
 
 import java.util.List;
 

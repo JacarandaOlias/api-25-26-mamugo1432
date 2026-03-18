@@ -11,8 +11,8 @@ import org.springframework.stereotype.Service;
 import es.api.analistock.dto.user.EditUserRequest;
 import es.api.analistock.dto.user.UserDTO;
 import es.api.analistock.exception.DatabaseException;
-import es.api.analistock.exception.UserException;
-import es.api.analistock.exception.UserNotFoundException;
+import es.api.analistock.exception.user.UserException;
+import es.api.analistock.exception.user.UserNotFoundException;
 import es.api.analistock.model.User;
 import es.api.analistock.repository.UserRepository;
 

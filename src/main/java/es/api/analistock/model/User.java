@@ -13,6 +13,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -50,8 +51,43 @@ public class User implements UserDetails {
 	@Column(name="Rol")
 	private String role;
 
+	@OneToMany(mappedBy="user")
+	private List<FavoritesAuthorsUser> favoritesAutors;
+	
+	@OneToMany(mappedBy="user")
+	private List<FavoritesStocksUser> favoritesUsers;
 	
 	
+	public List<FavoritesAuthorsUser> getFavoritesAutors() {
+		return favoritesAutors;
+	}
+
+
+
+	public void setFavoritesAutors(List<FavoritesAuthorsUser> favoritesAutors) {
+		this.favoritesAutors = favoritesAutors;
+	}
+
+
+
+	public List<FavoritesStocksUser> getFavoritesUsers() {
+		return favoritesUsers;
+	}
+
+
+
+	public void setFavoritesUsers(List<FavoritesStocksUser> favoritesUsers) {
+		this.favoritesUsers = favoritesUsers;
+	}
+
+
+
+	public static long getSerialversionuid() {
+		return serialVersionUID;
+	}
+
+
+
 	public User() {
 		super();
 	}
