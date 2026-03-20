@@ -29,11 +29,11 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/authors")
-public class AuthorController {
+public class ControllerAuthor {
 
 	private final AuthorService authorService;
 	
-	public AuthorController(AuthorService authorService) {
+	public ControllerAuthor(AuthorService authorService) {
 		this.authorService = authorService;
 	}
 	

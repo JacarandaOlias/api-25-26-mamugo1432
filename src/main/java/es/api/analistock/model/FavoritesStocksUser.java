@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name="AccionesFavoritas")
-@IdClass(FavoritesStocksUsersId.class)
+@IdClass(FavoritesStocksUserId.class)
 public class FavoritesStocksUser {
 
 	@Id

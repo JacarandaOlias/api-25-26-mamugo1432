@@ -1,5 +1,8 @@
 package es.api.analistock.model;
 
+import java.time.LocalDate;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
@@ -21,6 +24,18 @@ public class FavoritesAuthorsUser {
 	@ManyToOne
 	@JoinColumn(name="IdAutor")
 	private Author author;
+
+	@Column(name="fechaAñadido")
+	private LocalDate addingDate;
+	
+	
+	public LocalDate getAddingDate() {
+		return addingDate;
+	}
+
+	public void setAddingDate(LocalDate addingDate) {
+		this.addingDate = addingDate;
+	}
 
 	public User getUser() {
 		return user;

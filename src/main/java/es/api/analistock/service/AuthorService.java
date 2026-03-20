@@ -28,8 +28,8 @@ public class AuthorService {
 		return this.authorRepository.findById(id).orElseThrow(() -> new AuthorNotFoundException(List.of("No se ha encontrado el Autor con el id proporcionado")));
 	}
 	
-	public Author deleteById(Long id) {
-		return this.deleteById(id);
+	public void deleteById(Long id) {
+		 this.authorRepository.deleteById(id);
 	}
 	
 	public Page<Author> findAll(Integer pageNum, Integer pageSize) throws DatabaseException{

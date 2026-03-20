@@ -1,5 +1,6 @@
 package es.api.analistock.dto.userAuth;
 
+import jakarta.validation.constraints.AssertFalse;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
@@ -14,6 +15,9 @@ public record RegisterRequest(
 	
 	@NotBlank(message="La contraseña no debe estar vacía")
 	String password,
+	
+	@NotBlank(message="La contraseña repetida no debe estar vacía")
+	String repeatPassword,
 	
 	@NotBlank(message="El nombre completo no puede estar vacío")
 	String fullName,
@@ -31,5 +35,10 @@ public record RegisterRequest(
 	String sex
 	) 
 {
+	
+	@AssertTrue(message="La contraseña y la contraseña repetida tienen que ser iguales")
+	public boolean isPasswordsEquals() {
+		return this.password.equals(this.repeatPassword);
+	}
 	
 }

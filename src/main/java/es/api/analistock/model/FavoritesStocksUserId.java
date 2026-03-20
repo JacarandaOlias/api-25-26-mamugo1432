@@ -3,7 +3,7 @@ package es.api.analistock.model;
 import java.io.Serializable;
 import java.util.Objects;
 
-public class FavoritesStocksUsersId implements Serializable{
+public class FavoritesStocksUserId implements Serializable{
 
 	/**
 	 * 
@@ -39,7 +39,7 @@ public class FavoritesStocksUsersId implements Serializable{
 			return false;
 		if (getClass() != obj.getClass())
 			return false;
-		FavoritesStocksUsersId other = (FavoritesStocksUsersId) obj;
+		FavoritesStocksUserId other = (FavoritesStocksUserId) obj;
 		return Objects.equals(stock, other.stock) && Objects.equals(user, other.user);
 	}
 	
