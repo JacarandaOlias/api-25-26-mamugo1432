@@ -77,6 +77,10 @@ public class SecurityConfig implements WebMvcConfigurer{
             .requestMatchers("/advices").hasAnyRole("USER", "ADMIN")
             .requestMatchers("/advices/edit/**", "/advices/delete/**", "/advices/create/**").hasRole("ADMIN")
             .requestMatchers("/authors", "/authors/**").hasRole("ADMIN")
+            .requestMatchers("/favorites-stocks","/favorites-stocks/**").hasAnyRole("USER", "ADMIN")
+            .requestMatchers("/favorites-authors","/favorites-stocks/**").hasAnyRole("USER", "ADMIN")
+            .requestMatchers("/users/check-username", "/users/check-email").hasAnyRole("USER","ADMIN")
+            .requestMatchers("/advices/check-phrase").hasRole("ADMIN")
             /* .requestMatchers(HttpMethod.GET, "/elements/**").hasAnyRole("USER", "ADMIN")
             .requestMatchers(HttpMethod.POST, "/elements/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.PUT, "/elements/**").hasRole("ADMIN")
@@ -86,7 +90,6 @@ public class SecurityConfig implements WebMvcConfigurer{
         .exceptionHandling(ex -> ex
         		.authenticationEntryPoint(jwtAuthenticationEntryPoint)
         		.accessDeniedHandler(accessDeniedHandler())
-
         		);
 
     	http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

@@ -1,6 +1,6 @@
 package es.api.analistock.model;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -25,15 +25,15 @@ public class FavoritesAuthorsUser {
 	@JoinColumn(name="IdAutor")
 	private Author author;
 
-	@Column(name="fechaAñadido")
-	private LocalDate addingDate;
+	@Column(name="FechaAñadido")
+	private LocalDateTime addingDate;
 	
 	
-	public LocalDate getAddingDate() {
+	public LocalDateTime getAddingDate() {
 		return addingDate;
 	}
 
-	public void setAddingDate(LocalDate addingDate) {
+	public void setAddingDate(LocalDateTime addingDate) {
 		this.addingDate = addingDate;
 	}
 

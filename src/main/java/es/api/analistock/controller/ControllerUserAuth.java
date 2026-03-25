@@ -3,6 +3,7 @@ package es.api.analistock.controller;
 import java.util.List;
 
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.api.analistock.dto.userAuth.LoginRequest;
@@ -103,5 +105,25 @@ public class ControllerUserAuth {
 		
 		return ResponseEntity.ok(Map.of("isValid", isValid));
 		
+	}
+	
+	@GetMapping("/users/check-username")
+	public ResponseEntity<?> checkUsername(@RequestParam Optional<String> usernameParam){
+		
+		String username = usernameParam.orElseThrow(() -> new IllegalArgumentException("No se ha proporcionado el username"));
+		
+		boolean response = this.serviceUser.existsUsernameInDB(username);
+		
+		return ResponseEntity.ok(Map.of("existsUsername", response));
+	}
+	
+	@GetMapping("/users/check-email")
+	public ResponseEntity<?> checkEmail(@RequestParam Optional<String> emailParam){
+		
+		String email = emailParam.orElseThrow(() -> new IllegalArgumentException("No se ha proporcionado el email"));
+		
+		boolean response = this.serviceUser.existsEmailInDB(email);
+		
+		return ResponseEntity.ok(Map.of("existsEmail", response));
 	}
 }

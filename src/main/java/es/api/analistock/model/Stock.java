@@ -1,10 +1,12 @@
 package es.api.analistock.model;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -14,6 +16,7 @@ import jakarta.persistence.Table;
 public class Stock {
 
 	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name="idAccion")
 	private Long idStock;
 	
@@ -45,7 +48,7 @@ public class Stock {
 	private Double dividendPayoutRatio;
 	
 	@Column(name="Date")
-	private LocalDateTime date;
+	private LocalDate date;
 	
 	@Column(name="FinancialYear")
 	private Integer financialYear;
@@ -59,6 +62,17 @@ public class Stock {
 	@Column(name="Ticket")
 	private String companyTicket;
 	
+	@Column(name="puntuacionRiesgo")
+	private Double riskScore;
+	
+	public Double getRiskScore() {
+		return riskScore;
+	}
+
+	public void setRiskScore(Double riskScore) {
+		this.riskScore = riskScore;
+	}
+
 	@OneToMany(mappedBy="stock")
 	List<FavoritesStocksUser> favoritesStocksUser;
 
@@ -142,11 +156,11 @@ public class Stock {
 		this.dividendPayoutRatio = dividendPayoutRatio;
 	}
 
-	public LocalDateTime getDate() {
+	public LocalDate getDate() {
 		return date;
 	}
 
-	public void setDate(LocalDateTime date) {
+	public void setDate(LocalDate date) {
 		this.date = date;
 	}
 

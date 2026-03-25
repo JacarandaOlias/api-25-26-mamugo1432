@@ -12,10 +12,14 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import es.api.analistock.exception.*;
+import es.api.analistock.exception.FavoritesAuthorsUser.FavoriteAuthorsNotFoundException;
+import es.api.analistock.exception.FavoritesStocksUser.FavoriteStockNotFoundException;
 import es.api.analistock.exception.advice.AdviceException;
 import es.api.analistock.exception.advice.AdviceNotFoundException;
 import es.api.analistock.exception.author.AuthorException;
 import es.api.analistock.exception.author.AuthorNotFoundException;
+import es.api.analistock.exception.stock.StockException;
+import es.api.analistock.exception.stock.StockNotFoundException;
 import es.api.analistock.exception.user.UserException;
 import es.api.analistock.exception.user.UserNotFoundException;
 
@@ -75,6 +79,43 @@ public class GlobalExceptionHandler {
 
 			return ResponseEntity.status(404).body(error);
 		}
+	
+	@ExceptionHandler(StockException.class)
+	public ResponseEntity<ApiError> handleStockException(StockException ex, HttpServletRequest request) {
+
+			ApiError error = new ApiError(HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(),
+					ex.getMessages(), request.getRequestURI());
+
+			return ResponseEntity.badRequest().body(error);
+		}
+	
+	@ExceptionHandler(StockNotFoundException.class)
+	public ResponseEntity<ApiError> handleStockNotFoundException(StockNotFoundException ex, HttpServletRequest request) {
+
+			ApiError error = new ApiError(HttpStatus.NOT_FOUND.value(), HttpStatus.NOT_FOUND.getReasonPhrase(),
+					ex.getMessages(), request.getRequestURI());
+
+			return ResponseEntity.status(404).body(error);
+		}
+	
+	@ExceptionHandler(FavoriteStockNotFoundException.class)
+	public ResponseEntity<ApiError> handleFavoriteStockNotFoundException(FavoriteStockNotFoundException ex, HttpServletRequest request) {
+
+			ApiError error = new ApiError(HttpStatus.NOT_FOUND.value(), HttpStatus.NOT_FOUND.getReasonPhrase(),
+					ex.getMessages(), request.getRequestURI());
+
+			return ResponseEntity.status(404).body(error);
+		}
+	
+	@ExceptionHandler(FavoriteAuthorsNotFoundException.class)
+	public ResponseEntity<ApiError> handleFavoriteAuthorsNotFoundException(FavoriteAuthorsNotFoundException ex, HttpServletRequest request) {
+
+			ApiError error = new ApiError(HttpStatus.NOT_FOUND.value(), HttpStatus.NOT_FOUND.getReasonPhrase(),
+					ex.getMessages(), request.getRequestURI());
+
+			return ResponseEntity.status(404).body(error);
+		}
+	
 	
 	
 	@ExceptionHandler(AdviceException.class)

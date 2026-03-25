@@ -100,4 +100,13 @@ public class ControllerAdvice {
 		return ResponseEntity.status(201).body(response);
 	}
 	
+	@GetMapping("/advices/check-phrase")
+	public ResponseEntity<?> checkPrhase(@RequestParam Optional<String> phraseParam){
+		
+		String phrase = phraseParam.orElseThrow(() -> new IllegalArgumentException("No se ha proporcionado la frase"));
+		
+		boolean response = this.adviceService.existsPrhaseInDB(phrase);
+		
+		return ResponseEntity.ok(Map.of("existsEmail", response));
+	}
 }
