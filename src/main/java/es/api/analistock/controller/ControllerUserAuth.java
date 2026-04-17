@@ -24,6 +24,7 @@ import es.api.analistock.dto.userAuth.RegisterResponse;
 import es.api.analistock.exception.user.UserException;
 import es.api.analistock.model.User;
 import es.api.analistock.security.JwtUtil;
+import es.api.analistock.service.MailService;
 import es.api.analistock.service.UserAuthService;
 import jakarta.validation.Valid;
 
@@ -33,12 +34,14 @@ public class ControllerUserAuth {
 	private final UserAuthService serviceUser;
 	private final AuthenticationManager authenticationManager;
 	private final JwtUtil jwtUtil;
+	private final MailService mailService;
 	
-	public ControllerUserAuth(UserAuthService serviceUser, AuthenticationManager authenticationManager, JwtUtil jwtUtil) {
+	public ControllerUserAuth(UserAuthService serviceUser, AuthenticationManager authenticationManager, JwtUtil jwtUtil, MailService mailService) {
 		super();
 		this.serviceUser = serviceUser;
 		this.authenticationManager = authenticationManager;
 		this.jwtUtil = jwtUtil;
+		this.mailService = mailService;
 	}
 	
 	/*
@@ -71,14 +74,15 @@ public class ControllerUserAuth {
 		 String token = jwtUtil.generateToken(
 		            user.getUsername(),
 		            user.getEmail(),
-		            user.getRole()
+		            user.getRole(),
+		            user.getSex()
 		    );
 
 		    return ResponseEntity.ok(Map.of("token", token));
 	}
 	
 	@PostMapping("/register")
-	public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request, BindingResult bindingResult){
+	public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request, BindingResult bindingResult) throws Exception{
 		
 		if(bindingResult.hasErrors()) {
 			List<String> errors = bindingResult.getFieldErrors()
@@ -89,6 +93,44 @@ public class ControllerUserAuth {
 		}
 		
 		User savedUser = this.serviceUser.registrerUser(request);
+		
+	/*	String bodyEmail = """
+		        <!DOCTYPE html>
+		        <html lang="es">
+		        <head>
+		            <meta charset="UTF-8">
+		            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+		            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+		        </head>
+		        <body style="background: linear-gradient(135deg, #c8e6a0, #a8d5a2, #b8ddb0); padding: 40px 0; min-height: 100vh;">
+		            <div class="container" style="max-width: 600px;">
+		                <div class="card border-0 rounded-4 overflow-hidden" style="box-shadow: 0 8px 32px rgba(45,138,78,0.15);">
+		                    <div class="card-header text-white text-center py-4 border-0" style="background-color: #2d6a4f;">
+		                        <h2 class="mb-0 fw-bold" style="letter-spacing: 3px; font-family: sans-serif;">BIENVENIDO A ANALISTOCK</h2>
+		                    </div>
+		                    <div class="card-body p-5" style="background-color: #eaf7ee;">
+		                        <p class="fs-5" style="color: #2d6a4f;">Hola, <strong>%s</strong>,</p>
+		                        <p style="color: #4a7c59;">Tu cuenta ha sido creada correctamente. Nos alegra tenerte con nosotros.</p>
+		                        <div class="rounded-3 p-4 my-4 border-0" style="background-color: #d4edda;">
+		                            <h5 class="fw-bold mb-3" style="color: #2d6a4f;">📋 Tus datos de acceso</h5>
+		                            <hr style="border-color: #a8d5a2;">
+		                            <p class="mb-0" style="color: #3a5a40;"><strong>Nombre de usuario:</strong> <span class="badge rounded-pill px-3 py-2" style="background-color: #2d6a4f; font-size: 0.95rem;">%s</span></p>
+		                        </div>
+		                        <p class="small" style="color: #4a7c59;">
+		                            ⚠️ Guarda tu nombre de usuario en un lugar seguro, lo necesitarás para iniciar sesión.
+		                        </p>
+		                    </div>
+		                    <div class="card-footer text-center py-3 border-0" style="background-color: #c8e6c9; color: #4a7c59;">
+		                        <small>© 2026 Analistock · Si no has creado esta cuenta, ignora este mensaje.</small>
+		                    </div>
+		                </div>
+		            </div>
+		        </body>
+		        </html>
+		""".formatted(savedUser.getFullName(), savedUser.getUsername());
+		
+		mailService.sendEmail(savedUser.getEmail(), "Tu cuenta ha sido creada con éxito", bodyEmail);*/
+		
 		RegisterResponse response = new RegisterResponse(savedUser.getUsername(), savedUser.getFullName(),
 														 savedUser.getEmail(), savedUser.getAge(),
 														 savedUser.getSex(), savedUser.getRole());

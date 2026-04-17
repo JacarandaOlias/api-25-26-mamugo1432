@@ -3,27 +3,34 @@ package es.api.analistock.dto.userAuth;
 import jakarta.validation.constraints.AssertFalse;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 public record RegisterRequest(
 	
 	@NotBlank(message="El username no debe estar vacío")
+	@Size(min = 3, message="Mínimo 3 caracteres")
 	String username,
 	
 	@NotBlank(message="La contraseña no debe estar vacía")
+	@Size(min = 5, message="Mínimo 5 caracteres")
 	String password,
 	
 	@NotBlank(message="La contraseña repetida no debe estar vacía")
+	@Size(min = 5, message="Mínimo 5 caracteres")
 	String repeatPassword,
 	
 	@NotBlank(message="El nombre completo no puede estar vacío")
+	@Size(min = 3, message="Mínimo 3 caracteres")
 	String fullName,
 	
 	@NotNull(message="La edad no puede estar vacío")
-	@Min(value=0, message="La edad debe ser mayor a 0")
+	@Min(value=18, message="La edad debe ser como mínimo 18 años")
+	@Max(value = 100, message="La edad debe ser como máximo 100 años")
 	Integer age,
 	
 	@NotBlank(message="El email no puede estar vacío")

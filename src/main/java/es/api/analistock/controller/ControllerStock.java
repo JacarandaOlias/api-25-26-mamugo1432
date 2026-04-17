@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.api.analistock.dto.pagination.PaginationGETRequest;
 import es.api.analistock.dto.stock.GetAllStocksResponse;
 import es.api.analistock.dto.stock.UpsertStockRequest;
 import es.api.analistock.dto.stock.UpsertStockResponse;
@@ -44,11 +46,14 @@ public class ControllerStock {
 		
 		if(pageNum<1) throw new IllegalArgumentException("El número de la página debe ser mayor a 1");
 		
-		List<Stock> stocks = this.stockService.findAll(pageNum, pageSize).toList();
+		Page<Stock> pageStocks = this.stockService.findAll(pageNum, pageSize);
 		
-		List<GetAllStocksResponse> response = stocks.stream().map( stock -> 
+		List<GetAllStocksResponse> content = pageStocks.stream().map( stock -> 
 			 new GetAllStocksResponse(stock.getCompanyName(), stock.getCompanyTicket())
 		).toList();
+		
+		PaginationGETRequest response = new PaginationGETRequest(pageSize, pageNum, pageStocks.getTotalElements(), content);
+		
 		return ResponseEntity.ok(response);
 	}
 

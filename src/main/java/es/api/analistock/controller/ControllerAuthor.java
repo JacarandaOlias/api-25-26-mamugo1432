@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,6 +21,7 @@ import es.api.analistock.dto.advice.GetAdvicesResponse;
 import es.api.analistock.dto.advice.UpsertAdviceResponse;
 import es.api.analistock.dto.author.GetAuthorResponse;
 import es.api.analistock.dto.author.UpsertAuthorRequest;
+import es.api.analistock.dto.pagination.PaginationGETRequest;
 import es.api.analistock.exception.advice.AdviceException;
 import es.api.analistock.exception.author.AuthorException;
 import es.api.analistock.model.Advice;
@@ -49,13 +51,29 @@ public class ControllerAuthor {
 		
 		if(pageNum<1) throw new IllegalArgumentException("El número de la página debe ser mayor a 1");
 		
-		List<Author> authors = this.authorService.findAll(pageNum, pageSize).toList();
+		Page<Author> pageAuthors = this.authorService.findAll(pageNum, pageSize);
 		
-		List<GetAuthorResponse> response = authors.stream().map(author -> {
+		List<GetAuthorResponse> content = pageAuthors.stream().map(author -> {
 			GetAuthorResponse getAuthorResponse = new GetAuthorResponse(author.getIdAuthor(),
 													author.getFullName(), author.getJob());
 			return getAuthorResponse;
 		}).toList();
+		
+		PaginationGETRequest response = new PaginationGETRequest(pageSize, pageNum, pageAuthors.getTotalElements(), content);
+		
+		return ResponseEntity.ok(response);
+	}
+	
+	@GetMapping("/{id}")
+	public ResponseEntity<?> getAuthor(@PathVariable("id") String idParam){
+		
+		
+		Long id = Long.parseLong(idParam);
+		
+		Author author = this.authorService.findById(id);
+		
+		GetAuthorResponse response =  new GetAuthorResponse(author.getIdAuthor(),
+													author.getFullName(), author.getJob());
 		
 		return ResponseEntity.ok(response);
 	}

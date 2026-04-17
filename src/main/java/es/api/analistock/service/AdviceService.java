@@ -45,6 +45,8 @@ public class AdviceService {
 		this.adviceRepository.deleteById(id);
 	}
 	
+	
+	
 	public Advice editAdvice(Long id, UpsertAdviceRequest infoAdvice) {
 		
 		if(this.existsPrhaseInDB(infoAdvice.getPhrase())) {

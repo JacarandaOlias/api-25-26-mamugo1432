@@ -28,7 +28,7 @@ public class SecurityConfig implements WebMvcConfigurer{
 	@Override
 	public void addCorsMappings(CorsRegistry registry) {
 		registry.addMapping("/**")
-		.allowedOrigins("http://localhost:5500","http://127.0.0.1:5500")
+		.allowedOrigins("http://localhost:5500","http://127.0.0.1:5500", "http://localhost:5173")
 		.allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
 		.allowedHeaders("*")
 		.allowCredentials(true);
@@ -70,7 +70,7 @@ public class SecurityConfig implements WebMvcConfigurer{
         .csrf(csrf -> csrf.disable())
         .authorizeHttpRequests(auth -> auth
          
-            .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+            .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/users/check-username", "/users/check-email").permitAll()
             .requestMatchers("/register", "/login", "/verifyToken", "/error").permitAll()
             .requestMatchers("/users", "/users/editPassword/**").hasRole("ADMIN")
             .requestMatchers("/users/edit/**", "/users/delete/**").hasAnyRole("USER", "ADMIN")
@@ -79,7 +79,6 @@ public class SecurityConfig implements WebMvcConfigurer{
             .requestMatchers("/authors", "/authors/**").hasRole("ADMIN")
             .requestMatchers("/favorites-stocks","/favorites-stocks/**").hasAnyRole("USER", "ADMIN")
             .requestMatchers("/favorites-authors","/favorites-stocks/**").hasAnyRole("USER", "ADMIN")
-            .requestMatchers("/users/check-username", "/users/check-email").hasAnyRole("USER","ADMIN")
             .requestMatchers("/advices/check-phrase").hasRole("ADMIN")
             /* .requestMatchers(HttpMethod.GET, "/elements/**").hasAnyRole("USER", "ADMIN")
             .requestMatchers(HttpMethod.POST, "/elements/**").hasRole("ADMIN")

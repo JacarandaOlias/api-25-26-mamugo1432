@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.api.analistock.dto.advice.UpsertAdviceRequest;
 import es.api.analistock.dto.advice.UpsertAdviceResponse;
+import es.api.analistock.dto.pagination.PaginationGETRequest;
 import es.api.analistock.exception.advice.AdviceException;
 import es.api.analistock.exception.user.UserException;
 import es.api.analistock.dto.advice.GetAdvicesResponse;
@@ -45,14 +47,16 @@ public class ControllerAdvice {
 		
 		if(pageNum<1) throw new IllegalArgumentException("El número de la página debe ser mayor a 1");
 		
-		List<Advice> advices = this.adviceService.findAll(pageNum, pageSize).toList();
+		Page<Advice> pageAdvice = this.adviceService.findAll(pageNum, pageSize);
 		
-		List<GetAdvicesResponse> response = advices.stream().map(advice -> {
+		List<GetAdvicesResponse> content = pageAdvice.toList().stream().map(advice -> {
 			GetAdvicesResponse adviceResponse = new GetAdvicesResponse(advice.getIdAdvice(),
 					advice.getPhrase(), advice.getDate(), advice.getAuthor().getFullName(),
 					advice.getAuthor().getJob());
 			return adviceResponse;
 		}).toList();
+		
+		PaginationGETRequest response = new PaginationGETRequest(pageSize, pageNum, pageAdvice.getTotalElements(), content);
 		
 		return ResponseEntity.ok(response);
 	}

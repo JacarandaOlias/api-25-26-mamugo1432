@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.api.analistock.dto.pagination.PaginationGETRequest;
 import es.api.analistock.dto.user.EditPasswordRequest;
 import es.api.analistock.dto.user.EditUserRequest;
 import es.api.analistock.dto.user.EditUserResponse;
@@ -49,11 +50,12 @@ public class ControllerUser {
 			
 			if(pageNum<1) throw new IllegalArgumentException("El número de la página debe ser mayor a 1");
 			
-			List<User> users = userService.findAll(pageNum, pageSize).toList();
+			Page<User> pageUsers = userService.findAll(pageNum, pageSize);
 			
-			List<UserDTO> usersDto = users.stream().map(u -> this.userService.toDTO(u)).toList();
+			List<UserDTO> content = pageUsers.toList().stream().map(u -> this.userService.toDTO(u)).toList();
 			
-			return ResponseEntity.ok(Map.of("users", usersDto));
+			PaginationGETRequest response = new PaginationGETRequest(pageSize, pageNum, pageUsers.getTotalElements(), content);
+			return ResponseEntity.ok(response);
 			
 	}
 	
