@@ -52,11 +52,26 @@ public class ControllerAdvice {
 		List<GetAdvicesResponse> content = pageAdvice.toList().stream().map(advice -> {
 			GetAdvicesResponse adviceResponse = new GetAdvicesResponse(advice.getIdAdvice(),
 					advice.getPhrase(), advice.getDate(), advice.getAuthor().getFullName(),
-					advice.getAuthor().getJob());
+					advice.getAuthor().getJob(), advice.getAuthor().getIdAuthor());
 			return adviceResponse;
 		}).toList();
 		
 		PaginationGETRequest response = new PaginationGETRequest(pageSize, pageNum, pageAdvice.getTotalElements(), content);
+		
+		return ResponseEntity.ok(response);
+	}
+	
+	@GetMapping("/advices/{id}")
+	public ResponseEntity<?> getAllAdvices(@PathVariable("id") String idAdviceParam){
+		
+		Long idAdvice = Long.parseLong(idAdviceParam);
+		
+		Advice advice = this.adviceService.findById(idAdvice);
+		
+		GetAdvicesResponse response = new GetAdvicesResponse(advice.getIdAdvice(),
+					advice.getPhrase(), advice.getDate(), advice.getAuthor().getFullName(),
+					advice.getAuthor().getJob(), advice.getAuthor().getIdAuthor());
+
 		
 		return ResponseEntity.ok(response);
 	}
@@ -111,6 +126,6 @@ public class ControllerAdvice {
 		
 		boolean response = this.adviceService.existsPrhaseInDB(phrase);
 		
-		return ResponseEntity.ok(Map.of("existsEmail", response));
+		return ResponseEntity.ok(Map.of("existsPhrase", response));
 	}
 }

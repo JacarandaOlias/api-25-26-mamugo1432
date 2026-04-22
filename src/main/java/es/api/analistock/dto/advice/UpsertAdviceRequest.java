@@ -24,7 +24,7 @@ public class UpsertAdviceRequest {
 
 	 @JsonProperty("idAuthor") 
 	@NotNull(message="El id del autor no puede ser nulo")
-	@Min(value = 1, message="El id del autor tiene que ser mayor a 1")
+	@Min(value = 1, message="El id del autor tiene que ser mayor o igual a 1")
 	Long idAuthor;
 
 	public UpsertAdviceRequest() {}

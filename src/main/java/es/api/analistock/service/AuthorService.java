@@ -41,6 +41,9 @@ public class AuthorService {
         }
     }
 	
+	public List<Author> findAllBulk(){
+		return this.authorRepository.findAll();
+	}
 	
 	public Author createAuthor(UpsertAuthorRequest infoAuthor) {
 		Author author = new Author();
@@ -55,6 +58,6 @@ public class AuthorService {
 		
 		author.setFullName(infoAuthorRequest.fullName());
 		author.setJob(infoAuthorRequest.job());
-		return author;
+		return this.authorRepository.save(author);
 	}
 }

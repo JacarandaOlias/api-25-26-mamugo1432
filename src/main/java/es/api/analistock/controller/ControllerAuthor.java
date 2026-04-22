@@ -64,6 +64,23 @@ public class ControllerAuthor {
 		return ResponseEntity.ok(response);
 	}
 	
+	@GetMapping("/bulk")
+	public ResponseEntity<?> getAuthorsBulk(){
+		
+		
+		
+		List<Author> pageAuthors = this.authorService.findAllBulk();
+		
+		List<GetAuthorResponse> response = pageAuthors.stream().map(author -> {
+			GetAuthorResponse getAuthorResponse = new GetAuthorResponse(author.getIdAuthor(),
+													author.getFullName(), author.getJob());
+			return getAuthorResponse;
+		}).toList();
+		
+		
+		return ResponseEntity.ok(response);
+	}
+	
 	@GetMapping("/{id}")
 	public ResponseEntity<?> getAuthor(@PathVariable("id") String idParam){
 		

@@ -37,7 +37,7 @@ public class AdviceService {
         }
     }
 	
-	private Advice findById(Long id) {
+	public Advice findById(Long id) {
 		return this.adviceRepository.findById(id).orElseThrow(() -> new AdviceNotFoundException(List.of("No se ha encontrado el consejo con ese id")));
 	}
 	
