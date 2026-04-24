@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.api.analistock.dto.pagination.PaginationGETRequest;
 import es.api.analistock.dto.stock.GetAllStocksResponse;
+import es.api.analistock.dto.stock.GetStockByIdRequest;
 import es.api.analistock.dto.stock.UpsertStockRequest;
 import es.api.analistock.dto.stock.UpsertStockResponse;
 import es.api.analistock.exception.stock.StockException;
@@ -49,11 +50,23 @@ public class ControllerStock {
 		Page<Stock> pageStocks = this.stockService.findAll(pageNum, pageSize);
 		
 		List<GetAllStocksResponse> content = pageStocks.stream().map( stock -> 
-			 new GetAllStocksResponse(stock.getCompanyName(), stock.getCompanyTicket())
+			 new GetAllStocksResponse(stock.getCompanyName(), stock.getCompanyTicket(), stock.getIdStock(), stock.getRiskScore())
 		).toList();
 		
 		PaginationGETRequest response = new PaginationGETRequest(pageSize, pageNum, pageStocks.getTotalElements(), content);
 		
+		return ResponseEntity.ok(response);
+	}
+	
+	@GetMapping("/stock/{id}")
+	public ResponseEntity<?> getStockById(@PathVariable("id") String idParam){
+		
+		Long idStock = Long.parseLong(idParam);
+		Stock stock = this.stockService.getStockById(idStock);
+		GetStockByIdRequest response = new GetStockByIdRequest(stock.getPeRatio(), stock.getPbRatio(), stock.getNetProfitMargin(), stock.getDebtEquity(),
+																stock.getFreeCashFlow(), stock.getSolvencyRatio(), stock.getCurrencyRatio(), stock.getDividendYield(),
+																stock.getDividendPayoutRatio(), stock.getDate(), stock.getFinancialYear(), stock.getSector(), stock.getCompanyName(),
+																stock.getCompanyTicket());
 		return ResponseEntity.ok(response);
 	}
 

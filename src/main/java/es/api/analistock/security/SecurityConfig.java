@@ -70,7 +70,7 @@ public class SecurityConfig implements WebMvcConfigurer{
         .csrf(csrf -> csrf.disable())
         .authorizeHttpRequests(auth -> auth
          
-            .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/users/check-username", "/users/check-email").permitAll()
+            .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/users/check-username", "/users/check-email", "/stocks").permitAll()
             .requestMatchers("/register", "/login", "/verifyToken", "/error").permitAll()
             .requestMatchers("/users", "/users/editPassword/**").hasRole("ADMIN")
             .requestMatchers("/users/edit/**", "/users/delete/**").hasAnyRole("USER", "ADMIN")
@@ -80,7 +80,9 @@ public class SecurityConfig implements WebMvcConfigurer{
             .requestMatchers("/favorites-stocks","/favorites-stocks/**").hasAnyRole("USER", "ADMIN")
             .requestMatchers("/favorites-authors","/favorites-stocks/**").hasAnyRole("USER", "ADMIN")
             .requestMatchers("/advices/check-phrase").hasRole("ADMIN")
-            /* .requestMatchers(HttpMethod.GET, "/elements/**").hasAnyRole("USER", "ADMIN")
+            .requestMatchers("/stock/edit/**", "/stock/create", "/stock/delete/**").hasRole("ADMIN")
+            .requestMatchers("/stock/**").hasAnyRole("USER", "ADMIN")
+            /* .requestMatchers(HttpMethod.GET, "/elements/**")
             .requestMatchers(HttpMethod.POST, "/elements/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.PUT, "/elements/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.DELETE, "/elements/**").hasRole("ADMIN")*/

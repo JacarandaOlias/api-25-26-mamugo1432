@@ -45,7 +45,7 @@ public record UpsertStockRequest(
 		LocalDate date,
 		
 		@NotNull(message="El Financial Year no puede ser nulo")
-		@Min(value=0, message="El año fiscal no puede ser nulo")
+		@Min(value=0, message="El año fiscal no puede ser negativo")
 		Integer financialYear,
 		
 		@NotBlank(message="El sector no puede ser ni nulo, ni estar vacío")
