@@ -11,6 +11,7 @@
 	<groupId>es.analistock</groupId>
 	<artifactId>api-25-26-mamugo1432</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
+	<packaging>jar</packaging>
 	<name>api-25-26-mamugo1432</name>
 	<description>Demo project for Spring Boot</description>
 	<url/>
