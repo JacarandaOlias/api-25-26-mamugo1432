@@ -13,15 +13,20 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.api.analistock.dto.favoritesStocks.GetFavoritesStocks;
+import es.api.analistock.dto.stock.GetAllStocksResponse;
 import es.api.analistock.model.FavoritesStocksUser;
+import es.api.analistock.model.FavoritesStocksUserId;
 import es.api.analistock.model.Stock;
 import es.api.analistock.service.FavoritesStocksUsersService;
+import es.api.analistock.service.StockService;
+import es.api.analistock.service.UserService;
 
 
 @RestController
 public class FavoritesStocksUserController {
 
 	private final FavoritesStocksUsersService favoritesStocksUsersService;
+
 	
 	public FavoritesStocksUserController(FavoritesStocksUsersService favoritesStocksUsersService) {
 		this.favoritesStocksUsersService = favoritesStocksUsersService;
@@ -35,11 +40,29 @@ public class FavoritesStocksUserController {
 		Long id = Long.parseLong(idUserString);
 		
 		List<Stock> stocks = this.favoritesStocksUsersService.getFavoritesStocksUser(id);
-		List<GetFavoritesStocks> response = stocks.stream().map(stock -> {
-			return new GetFavoritesStocks(stock.getIdStock(), stock.getCompanyName());
+		List<GetAllStocksResponse> response = stocks.stream().map(stock -> {
+			return new GetAllStocksResponse(stock.getCompanyName(), stock.getCompanyTicket(), stock.getIdStock(), stock.getRiskScore());
 		}).toList();
 		
 		return ResponseEntity.ok(response);
+	}
+	
+	@GetMapping("/favorites-stocks/{idUser}/{idStock}")
+	public ResponseEntity<?> isThisStockFavorite(@PathVariable("idUser") String idUserParam, @PathVariable("idStock") String idStockParam){
+		
+		Long idUser = Long.parseLong(idUserParam);
+		Long idStock = Long.parseLong(idStockParam);
+		
+		
+		FavoritesStocksUserId id = new FavoritesStocksUserId();
+		id.setStock(idStock);
+		id.setUser(idUser);
+		
+		
+		boolean isFavoriteStock = this.favoritesStocksUsersService.isThisStockFavorite(id);
+		
+		return ResponseEntity.ok(Map.of("isFavoriteStock", isFavoriteStock)); 
+		
 	}
 	
 	@DeleteMapping("/favorites-stocks/delete/{idUser}/{idStock}")

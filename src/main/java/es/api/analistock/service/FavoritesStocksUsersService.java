@@ -6,6 +6,7 @@ import es.api.analistock.repository.StockRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -22,8 +23,9 @@ public class FavoritesStocksUsersService {
 	private final StockRepository stockRepository;
 	private final UserService userService;
 	private final StockService stockService;
+	private 
 	
-	public FavoritesStocksUsersService(FavoritesStocksUserRepository favoritesStocksUserRepository, StockRepository stockRepository, UserService userService, StockService stockService) {
+	 FavoritesStocksUsersService(FavoritesStocksUserRepository favoritesStocksUserRepository, StockRepository stockRepository, UserService userService, StockService stockService) {
 		this.favoritesStocksUserRepository = favoritesStocksUserRepository;
 		this.stockRepository = stockRepository;
 		this.userService = userService;
@@ -34,7 +36,7 @@ public class FavoritesStocksUsersService {
 		
 		this.userService.getUserById(idUser);
 		
-		List<Long> idStocks = this.favoritesStocksUserRepository.findIdFavoritesStocksUserLimit7(idUser);
+		List<Long> idStocks = this.favoritesStocksUserRepository.findIdFavoritesStocksUserLimit6(idUser);
 		
 		return idStocks.stream().map(id -> this.stockService.getStockById(id)).toList();
 	}
@@ -56,6 +58,15 @@ public class FavoritesStocksUsersService {
 	private FavoritesStocksUser getById(FavoritesStocksUserId id) {
 		return this.favoritesStocksUserRepository.findById(id).orElseThrow(() -> new FavoriteStockNotFoundException(
 				List.of("No se ha encontrado entre las acciones favoritas del usuario con id: " + id.getUser() + " la acción con id: " + id.getStock())));
+	}
+	
+	public boolean isThisStockFavorite(FavoritesStocksUserId id) {
+
+		this.userService.getUserById(id.getUser());
+		this.stockService.getStockById(id.getStock());
+		
+		Optional<FavoritesStocksUser> stockFavorite = this.favoritesStocksUserRepository.findById(id);
+		return stockFavorite.isPresent();
 	}
 	
 	public void deleteFavoriteStock(Long idUser, Long idStock) {

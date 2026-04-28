@@ -11,7 +11,7 @@ import es.api.analistock.model.FavoritesStocksUserId;
 public interface FavoritesStocksUserRepository extends JpaRepository<FavoritesStocksUser, FavoritesStocksUserId>{
 
 	
-	@Query(value = "SELECT af.idAccion FROM AccionesFavoritas af WHERE af.idUsuario = :idUser ORDER BY af.FechaAñadido LIMIT 7", nativeQuery=true)
-	public List<Long> findIdFavoritesStocksUserLimit7(Long idUser);
+	@Query(value = "SELECT af.idAccion FROM AccionesFavoritas af WHERE af.idUsuario = :idUser ORDER BY af.FechaAñadido LIMIT 6", nativeQuery=true)
+	public List<Long> findIdFavoritesStocksUserLimit6(Long idUser);
 	
 }

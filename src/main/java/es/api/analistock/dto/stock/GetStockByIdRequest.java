@@ -11,6 +11,11 @@ import jakarta.validation.constraints.PastOrPresent;
 
 public record GetStockByIdRequest(
 		
+		@NotNull(message="El id de la acción no puede ser nulo")
+		Long idStock,
+		
+		@NotNull(message="El indicador de riesgo no puede ser nulo")
+		Double riskScore,
 		
 		@NotNull(message="El P/E Ratio no puede ser nulo")
 		Double peRatio,		

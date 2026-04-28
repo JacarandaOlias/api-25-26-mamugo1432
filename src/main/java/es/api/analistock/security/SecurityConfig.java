@@ -78,7 +78,7 @@ public class SecurityConfig implements WebMvcConfigurer{
             .requestMatchers("/advices", "/advices/**").hasAnyRole("USER", "ADMIN")
             .requestMatchers("/authors", "/authors/**").hasRole("ADMIN")
             .requestMatchers("/favorites-stocks","/favorites-stocks/**").hasAnyRole("USER", "ADMIN")
-            .requestMatchers("/favorites-authors","/favorites-stocks/**").hasAnyRole("USER", "ADMIN")
+            .requestMatchers("/favorites-authors","/favorites-authors/**").hasAnyRole("USER", "ADMIN")
             .requestMatchers("/advices/check-phrase").hasRole("ADMIN")
             .requestMatchers("/stock/edit/**", "/stock/create", "/stock/delete/**").hasRole("ADMIN")
             .requestMatchers("/stock/**").hasAnyRole("USER", "ADMIN")

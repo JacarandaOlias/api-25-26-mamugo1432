@@ -75,7 +75,8 @@ public class ControllerUserAuth {
 		            user.getUsername(),
 		            user.getEmail(),
 		            user.getRole(),
-		            user.getSex()
+		            user.getSex(),
+		            user.getIdUser()
 		    );
 
 		    return ResponseEntity.ok(Map.of("token", token));
@@ -142,9 +143,7 @@ public class ControllerUserAuth {
 	public ResponseEntity<Map<String,Boolean>> verifyToken(@RequestHeader("Authorization") String header){
 		
 		String token = header.substring(7);
-		
-		boolean isValid = this.jwtUtil.isTokenValid(token);
-		
+		boolean isValid = this.serviceUser.isValidToken(token);
 		return ResponseEntity.ok(Map.of("isValid", isValid));
 		
 	}

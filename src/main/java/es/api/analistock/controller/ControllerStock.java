@@ -63,7 +63,7 @@ public class ControllerStock {
 		
 		Long idStock = Long.parseLong(idParam);
 		Stock stock = this.stockService.getStockById(idStock);
-		GetStockByIdRequest response = new GetStockByIdRequest(stock.getPeRatio(), stock.getPbRatio(), stock.getNetProfitMargin(), stock.getDebtEquity(),
+		GetStockByIdRequest response = new GetStockByIdRequest(stock.getIdStock(), stock.getRiskScore(), stock.getPeRatio(), stock.getPbRatio(), stock.getNetProfitMargin(), stock.getDebtEquity(),
 																stock.getFreeCashFlow(), stock.getSolvencyRatio(), stock.getCurrencyRatio(), stock.getDividendYield(),
 																stock.getDividendPayoutRatio(), stock.getDate(), stock.getFinancialYear(), stock.getSector(), stock.getCompanyName(),
 																stock.getCompanyTicket());

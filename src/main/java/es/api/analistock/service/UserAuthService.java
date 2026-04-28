@@ -14,16 +14,19 @@ import es.api.analistock.exception.DatabaseException;
 import es.api.analistock.exception.user.UserException;
 import es.api.analistock.model.User;
 import es.api.analistock.repository.UserRepository;
+import es.api.analistock.security.JwtUtil;
 
 @Service
 public class UserAuthService implements UserDetailsService{
 
 	private final UserRepository userRepository;
 	private final PasswordEncoder encoder;
+	private final JwtUtil jwtUtil;
 	
-	public UserAuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+	public UserAuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtUtil jwtUtil) {
 		this.userRepository = userRepository;
 		this.encoder = passwordEncoder;
+		this.jwtUtil = jwtUtil;
 	}
 	
 	@Override
@@ -97,6 +100,18 @@ public class UserAuthService implements UserDetailsService{
 		}catch(Exception e) {
 			throw e;
 		}
+	}
+	
+	public boolean isValidToken(String token) {
+		try {
+			boolean isValid = this.jwtUtil.isTokenValid(token);
+			
+			if(!isValid) throw new Exception("El token introducido no es válido");
+			return isValid;
+		}catch(Exception e) {
+			throw new UserException(List.of("El token introducido no es válido"));
+		}
+		
 	}
 
 }

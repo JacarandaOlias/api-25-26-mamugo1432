@@ -24,13 +24,14 @@ public class JwtUtil {
     }
 
     // Generar token
-    public String generateToken(String username, String email, String role, String sex) {
+    public String generateToken(String username, String email, String role, String sex, Long idUser) {
 
         return Jwts.builder()
                 .setSubject(username)
                 .claim("role", role)
                 .claim("email", email)
                 .claim("sex", sex)
+                .claim("idUser", idUser)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
