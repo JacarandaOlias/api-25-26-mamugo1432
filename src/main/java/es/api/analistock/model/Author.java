@@ -28,8 +28,7 @@ public class Author {
 	@OneToMany(mappedBy = "author")
 	List<Advice> advicesAuthor;
 	
-	@OneToMany(mappedBy="author")
-	List<FavoritesAuthorsUser> authorsUser;
+
 
 	public Long getIdAuthor() {
 		return idAuthor;
@@ -63,13 +62,6 @@ public class Author {
 		this.advicesAuthor = advicesAuthor;
 	}
 
-	public List<FavoritesAuthorsUser> getAuthorsUser() {
-		return authorsUser;
-	}
-
-	public void setAuthorsUser(List<FavoritesAuthorsUser> authorsUser) {
-		this.authorsUser = authorsUser;
-	}
 	
 	
 }

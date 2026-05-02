@@ -1,29 +1,39 @@
 package es.api.analistock.dto.user;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 public record EditUserRequest(
 		
-		@NotBlank(message="El campo username ni puede ser nulo ni estar vacío")
+		
+		@NotBlank(message="El username no debe estar vacío")
+		@Size(min = 3, message="Mínimo 3 caracteres")
 		String username,
 		
-		@NotBlank(message="El campo fullName ni puede ser nulo ni estar vacío")
+		@NotBlank(message="El nombre completo no puede estar vacío")
+		@Size(min = 3, message="Mínimo 3 caracteres")
 		String fullName,
 		
-		@NotNull(message="El campo age no puede estar vacío")
-		@Min(value=0, message="El campo age debe tener como mínimo el valor 0")
+		@NotNull(message="La edad no puede estar vacío")
+		@Min(value=18, message="La edad debe ser como mínimo 18 años")
+		@Max(value = 100, message="La edad debe ser como máximo 100 años")
 		Integer age,
 		
-		@NotBlank(message="El campo email ni puede ser nulo ni estar vacío")
-		@Email(message="Eñ campo email debe tener un formato válido")
+		@NotBlank(message="El email no puede estar vacío")
+		@Email(message="El email debe tener un formato válido")
 		String email,
 		
 		@NotBlank(message="El campo sex ni puede ser nulo ni estar vacío")
 		@Pattern(regexp = "M|F", message="Lo valores válidos para este campo son M(Masculino) ó F(Femenino)")
 		String sex
 		
-		) {}
+		) {
+
+	
+}

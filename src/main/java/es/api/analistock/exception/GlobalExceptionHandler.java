@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import es.api.analistock.exception.*;
-import es.api.analistock.exception.FavoritesAuthorsUser.FavoriteAuthorsNotFoundException;
 import es.api.analistock.exception.FavoritesStocksUser.FavoriteStockNotFoundException;
 import es.api.analistock.exception.advice.AdviceException;
 import es.api.analistock.exception.advice.AdviceNotFoundException;
@@ -106,15 +105,7 @@ public class GlobalExceptionHandler {
 
 			return ResponseEntity.status(404).body(error);
 		}
-	
-	@ExceptionHandler(FavoriteAuthorsNotFoundException.class)
-	public ResponseEntity<ApiError> handleFavoriteAuthorsNotFoundException(FavoriteAuthorsNotFoundException ex, HttpServletRequest request) {
 
-			ApiError error = new ApiError(HttpStatus.NOT_FOUND.value(), HttpStatus.NOT_FOUND.getReasonPhrase(),
-					ex.getMessages(), request.getRequestURI());
-
-			return ResponseEntity.status(404).body(error);
-		}
 	
 	
 	

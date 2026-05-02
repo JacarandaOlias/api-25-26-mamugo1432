@@ -51,22 +51,11 @@ public class User implements UserDetails {
 	@Column(name="Rol")
 	private String role;
 
-	@OneToMany(mappedBy="user")
-	private List<FavoritesAuthorsUser> favoritesAutors;
 	
 	@OneToMany(mappedBy="user")
 	private List<FavoritesStocksUser> favoritesUsers;
 	
 	
-	public List<FavoritesAuthorsUser> getFavoritesAutors() {
-		return favoritesAutors;
-	}
-
-
-
-	public void setFavoritesAutors(List<FavoritesAuthorsUser> favoritesAutors) {
-		this.favoritesAutors = favoritesAutors;
-	}
 
 
 

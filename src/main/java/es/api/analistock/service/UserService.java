@@ -8,8 +8,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import es.api.analistock.dto.user.EditPasswordRequest;
 import es.api.analistock.dto.user.EditUserRequest;
+import es.api.analistock.dto.user.GetUserByIdRequest;
 import es.api.analistock.dto.user.UserDTO;
+import es.api.analistock.dto.userAuth.RegisterRequest;
 import es.api.analistock.exception.DatabaseException;
 import es.api.analistock.exception.user.UserException;
 import es.api.analistock.exception.user.UserNotFoundException;
@@ -29,18 +32,6 @@ public class UserService {
 		this.userAuthService = userAuthService; 
 	}
 	
-	public UserDTO toDTO(User user) {
-	
-		UserDTO userDto = new UserDTO();
-		
-		userDto.setIdUser(user.getIdUser());
-		userDto.setUsername(user.getUsername());
-		userDto.setEmail(user.getEmail());
-		userDto.setRiskProfile(user.getRiskProfile());
-		userDto.setRole(user.getRole());
-		
-		return userDto;
-	}
 	
 	public Page<User> findAll(Integer pageNum, Integer pageSize) throws DatabaseException{
         try {
@@ -79,14 +70,15 @@ public class UserService {
 		
 		User user = this.getUserById(idUser);
 		
-		this.userAuthService.existsEmailInDB(userInfo.email());
-		this.userAuthService.existsUsernameInDB(userInfo.username());
+		if(!user.getEmail().equals(userInfo.email())) this.userAuthService.existsEmailInDB(userInfo.email());
+		if(!user.getUsername().equals(userInfo.username()))this.userAuthService.existsUsernameInDB(userInfo.username());
 		
 		user.setUsername(userInfo.username());
 		user.setFullName(userInfo.fullName());
 		user.setAge(userInfo.age());
 		user.setEmail(userInfo.email());
 		user.setSex(userInfo.sex());
+		
 		
 		return this.userRepository.save(user);
 		
