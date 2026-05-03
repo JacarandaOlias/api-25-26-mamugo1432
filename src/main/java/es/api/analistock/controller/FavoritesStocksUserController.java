@@ -20,9 +20,15 @@ import es.api.analistock.model.Stock;
 import es.api.analistock.service.FavoritesStocksUsersService;
 import es.api.analistock.service.StockService;
 import es.api.analistock.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 
 @RestController
+@Tag(name = "Acciones favoritas", description = "Operaciones para gestionar las acciones favoritas de los usuarios.")
 public class FavoritesStocksUserController {
 
 	private final FavoritesStocksUsersService favoritesStocksUsersService;
@@ -33,7 +39,18 @@ public class FavoritesStocksUserController {
 	}
 	
 	@GetMapping("/favorites-stocks")
-	public ResponseEntity<?> getFavoritesStocks(@RequestParam Optional<String> idUser){
+	@Operation(summary = "Obtener las primeras 7 acciones favoritas de usuario ordenadas por fecha añadido.",
+	description = "Devuelve las primeras 7 acciones favoritas de usuario ordenadas por fecha añadido del usuario que le indiquemos por parámetro")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Usuarios devueltos con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> getFavoritesStocks(@Parameter(description = "Id del usuario",
+			example = "1",
+			required = true)@RequestParam Optional<String> idUser){
 		
 		String idUserString = idUser.orElseThrow(() -> new IllegalArgumentException("No se ha enviado el id del usuario"));
 		
@@ -48,7 +65,22 @@ public class FavoritesStocksUserController {
 	}
 	
 	@GetMapping("/favorites-stocks/{idUser}/{idStock}")
-	public ResponseEntity<?> isThisStockFavorite(@PathVariable("idUser") String idUserParam, @PathVariable("idStock") String idStockParam){
+	@Operation(summary = "Comprobación de si una acción es favorita",
+	description = "Este endpoint comprueba si una acción cuyo id ha sido pasado por parámetros está marcada como acción favorita por el usurio cuyo id es pasado por parámetros")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Comprobación de si la acción es favorita es devuelto con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> isThisStockFavorite(@Parameter(description = "Id del usuario",
+			example = "1",
+			required = true)@PathVariable("idUser") String idUserParam,
+			
+			@Parameter(description = "Id de la acción",
+			example = "2",
+			required = true)@PathVariable("idStock") String idStockParam){
 		
 		Long idUser = Long.parseLong(idUserParam);
 		Long idStock = Long.parseLong(idStockParam);
@@ -66,7 +98,23 @@ public class FavoritesStocksUserController {
 	}
 	
 	@DeleteMapping("/favorites-stocks/delete/{idUser}/{idStock}")
-	public ResponseEntity<?> deleteFavoriteStock(@PathVariable String idUser, @PathVariable String idStock){
+	@Operation(summary = "Eliminación de una acción favorita",
+	description = "Este endpoint elimina de la base de datos la acción favorita, cuyo id es pasado por parámetro, del usuario cuyo id también es pasado por parámetro")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Usuario eliminado con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> deleteFavoriteStock(@Parameter(description = "Id del usuario",
+			example = "118",
+			required = true)@PathVariable String idUser,
+			
+			@Parameter(description = "Id de la acción",
+			example = "2",
+			required = true)@PathVariable String idStock){
 		
 		Long idUserLong = Long.parseLong(idUser);
 		Long idStockLong = Long.parseLong(idStock);
@@ -77,7 +125,23 @@ public class FavoritesStocksUserController {
 	}
 	
 	@PostMapping("/favorites-stocks/create/{idUser}/{idStock}")
-	public ResponseEntity<?> saveFavoriteStock(@PathVariable String idUser, @PathVariable String idStock){
+	@Operation(summary = "Registro de un acción favorita",
+	description = "Este endpoint registra una acción favorita cuyo id viene por parámetro a un usuario cuyo id también viene por parámetro") 
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "201", description = "Acción favorita registrada con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> saveFavoriteStock(@Parameter(description = "Id del usuario",
+			example = "118",
+			required = true)@PathVariable String idUser, 
+			
+			@Parameter(description = "Id de la acción",
+			example = "2",
+			required = true)@PathVariable String idStock){
 		
 		Long idUserLong = Long.parseLong(idUser);
 		Long idStockLong = Long.parseLong(idStock);

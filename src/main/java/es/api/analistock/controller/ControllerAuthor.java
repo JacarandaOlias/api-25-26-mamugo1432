@@ -27,10 +27,16 @@ import es.api.analistock.exception.author.AuthorException;
 import es.api.analistock.model.Advice;
 import es.api.analistock.model.Author;
 import es.api.analistock.service.AuthorService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/authors")
+@Tag(name = "Autores", description = "Operaciones para gestionar las autores de los consejos.")
 public class ControllerAuthor {
 
 	private final AuthorService authorService;
@@ -40,7 +46,23 @@ public class ControllerAuthor {
 	}
 	
 	@GetMapping()
-	public ResponseEntity<?> getAllAuthors(@RequestParam("pageNum") Optional<String> pageNumParam, @RequestParam("pageSize") Optional<String> pageSizeParam){
+	@Operation(summary = "Obtener todos los autores de forma paginada",
+	description = "Devuelve N autores dependiendo la página indicada y la cantidad de autores por página que indiquemos en los parámetros")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Autores devueltos con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> getAllAuthors(@Parameter(description = "Número de la página",
+														example = "1",
+														required = true) @RequestParam("pageNum") Optional<String> pageNumParam,
+
+											@Parameter(description = "Número de elementos de la página",
+														example = "6",
+														required = true) @RequestParam("pageSize") Optional<String> pageSizeParam){
 		
 		String pageNumString = pageNumParam.orElseThrow(() -> new IllegalArgumentException("No se ha enviado el número de la página"));
 		String pageSizeString = pageSizeParam.orElseThrow(() -> new IllegalArgumentException("No se ha enviado el tamaño de la página"));
@@ -54,9 +76,8 @@ public class ControllerAuthor {
 		Page<Author> pageAuthors = this.authorService.findAll(pageNum, pageSize);
 		
 		List<GetAuthorResponse> content = pageAuthors.stream().map(author -> {
-			GetAuthorResponse getAuthorResponse = new GetAuthorResponse(author.getIdAuthor(),
+			return new GetAuthorResponse(author.getIdAuthor(),
 													author.getFullName(), author.getJob());
-			return getAuthorResponse;
 		}).toList();
 		
 		PaginationGETRequest response = new PaginationGETRequest(pageSize, pageNum, pageAuthors.getTotalElements(), content);
@@ -65,6 +86,14 @@ public class ControllerAuthor {
 	}
 	
 	@GetMapping("/bulk")
+	@Operation(summary = "Obtener todos los autores",
+	description = "Devuelve todos los autores de forma no páginada para el frontend")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Autores devueltos con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"), 
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
 	public ResponseEntity<?> getAuthorsBulk(){
 		
 		
@@ -72,9 +101,8 @@ public class ControllerAuthor {
 		List<Author> pageAuthors = this.authorService.findAllBulk();
 		
 		List<GetAuthorResponse> response = pageAuthors.stream().map(author -> {
-			GetAuthorResponse getAuthorResponse = new GetAuthorResponse(author.getIdAuthor(),
+			return new GetAuthorResponse(author.getIdAuthor(),
 													author.getFullName(), author.getJob());
-			return getAuthorResponse;
 		}).toList();
 		
 		
@@ -82,7 +110,18 @@ public class ControllerAuthor {
 	}
 	
 	@GetMapping("/{id}")
-	public ResponseEntity<?> getAuthor(@PathVariable("id") String idParam){
+	@Operation(summary = "Devuelve el autor cuyo id es pasado por parámetro",
+	description = "Este endpoint devuelve el autor cuyo id es pasado por parámetro")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Autor devuelto con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> getAuthor(@Parameter(description = "Id del autor",
+			example = "1",
+			required = true)@PathVariable("id") String idParam){
 		
 		
 		Long id = Long.parseLong(idParam);
@@ -96,6 +135,16 @@ public class ControllerAuthor {
 	}
 	
 	@PostMapping()
+	@Operation(summary = "Registro de un autor",
+	description = "Este endpoint registra un autor")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "201", description = "Autor registrado con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
 	public ResponseEntity<?> createAuthor(@Valid @RequestBody UpsertAuthorRequest infoAuthor, BindingResult bindingResult){
 		
 		if(bindingResult.hasErrors()) {
@@ -117,7 +166,19 @@ public class ControllerAuthor {
 	}
 	
 	@PutMapping("/{id}")
-	public ResponseEntity<?> editAuthor(@PathVariable String id, @Valid @RequestBody UpsertAuthorRequest infoAuthor, BindingResult bindingResult){
+	@Operation(summary = "Edición de un autor",
+	description = "Este endpoint edita el autor cuyo Id es pasado por parámetro")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Autor editado con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> editAuthor(@Parameter(description = "Id del autor",
+			example = "1",
+			required = true)@PathVariable String id, @Valid @RequestBody UpsertAuthorRequest infoAuthor, BindingResult bindingResult){
 		
 		
 		if(bindingResult.hasErrors()) {
@@ -135,7 +196,20 @@ public class ControllerAuthor {
 	}
 	
 	@DeleteMapping("/{id}")
-	public ResponseEntity<?> deleteAuthor(@PathVariable String id){
+	@Operation(summary = "Eliminación de un autor",
+	description = "Este endpoint elimina de la base de datos el autor cuyo Id es pasado por parámetro")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Autor eliminado con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> deleteAuthor(@Parameter(description = "Id del autor",
+			example = "1",
+			required = true) @PathVariable String id){
+		
 		Long idAuthor= Long.parseLong(id);
 		this.authorService.deleteById(idAuthor);
 		return ResponseEntity.ok().body(Map.of("message", "Se ha eliminado con éxito el author con id: " + idAuthor));

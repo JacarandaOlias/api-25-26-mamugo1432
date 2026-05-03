@@ -26,9 +26,15 @@ import es.api.analistock.model.User;
 import es.api.analistock.security.JwtUtil;
 import es.api.analistock.service.MailService;
 import es.api.analistock.service.UserAuthService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
+@Tag(name = "Autorización", description = "Operaciones para gestionar la autorización de los usuarios de la aplicación.")
 public class ControllerUserAuth {
 
 	private final UserAuthService serviceUser;
@@ -52,6 +58,14 @@ public class ControllerUserAuth {
 	*/
 	
 	@PostMapping("/login")
+	@Operation(summary = "Login de un usuario",
+	description = "Este endpoint loguea un usuario")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Login realizado con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
 	public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, BindingResult bindingResult){
 		
 		if(bindingResult.hasErrors()) {
@@ -83,6 +97,14 @@ public class ControllerUserAuth {
 	}
 	
 	@PostMapping("/register")
+	@Operation(summary = "Registro de un usuario",
+	description = "Este endpoint da de alta un usuario")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "201", description = "Usuario registrado con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
 	public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request, BindingResult bindingResult) throws Exception{
 		
 		if(bindingResult.hasErrors()) {
@@ -140,6 +162,15 @@ public class ControllerUserAuth {
 	}
 	
 	@GetMapping("/verifyToken")
+	@Operation(summary = "Verificación de token de usuario",
+	description = "Este endpoint verifica si el Bearer token de un usuario logueado es válido o no")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Comprobación de la validez del token realizada con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
 	public ResponseEntity<Map<String,Boolean>> verifyToken(@RequestHeader("Authorization") String header){
 		
 		String token = header.substring(7);
@@ -149,7 +180,17 @@ public class ControllerUserAuth {
 	}
 	
 	@GetMapping("/users/check-username")
-	public ResponseEntity<?> checkUsername(@RequestParam Optional<String> usernameParam){
+	@Operation(summary = "Comprobación de un username",
+	description = "Este endpoint comprueba si el username que se le ha proporcionado por parámetros existe o no")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Devuelve la comprobación de si existe el username"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> checkUsername(@Parameter(description = "Username a comprobar",
+			example = "laboti9890",
+			required = true)@RequestParam Optional<String> usernameParam){
 		
 		String username = usernameParam.orElseThrow(() -> new IllegalArgumentException("No se ha proporcionado el username"));
 		
@@ -159,7 +200,17 @@ public class ControllerUserAuth {
 	}
 	
 	@GetMapping("/users/check-email")
-	public ResponseEntity<?> checkEmail(@RequestParam Optional<String> emailParam){
+	@Operation(summary = "Comprobación de un email",
+	description = "Este endpoint comprueba si el email que se le ha proporcionado por parámetros existe o no")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Devuelve la comprobación de si existe el email"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> checkEmail(@Parameter(description = "Email a comprobar",
+			example = "inma@gmail.com",
+			required = true)@RequestParam Optional<String> emailParam){
 		
 		String email = emailParam.orElseThrow(() -> new IllegalArgumentException("No se ha proporcionado el email"));
 		

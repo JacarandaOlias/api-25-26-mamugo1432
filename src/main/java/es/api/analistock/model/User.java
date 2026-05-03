@@ -45,8 +45,6 @@ public class User implements UserDetails {
 	@Column(name="Sexo")
 	private String sex;
 	
-	@Column(name="Perfil_Riesgo")
-	private String riskProfile;
 	
 	@Column(name="Rol")
 	private String role;
@@ -163,18 +161,6 @@ public class User implements UserDetails {
 
 	public void setSex(String sex) {
 		this.sex = sex;
-	}
-
-
-
-	public String getRiskProfile() {
-		return riskProfile;
-	}
-
-
-
-	public void setRiskProfile(String riskProfile) {
-		this.riskProfile = riskProfile;
 	}
 
 

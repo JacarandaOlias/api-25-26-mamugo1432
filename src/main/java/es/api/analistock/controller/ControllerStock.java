@@ -24,9 +24,15 @@ import es.api.analistock.dto.stock.UpsertStockResponse;
 import es.api.analistock.exception.stock.StockException;
 import es.api.analistock.model.Stock;
 import es.api.analistock.service.StockService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
+@Tag(name = "Acciones", description = "Operaciones para gestionar las acciones.")
 public class ControllerStock {
 
 	private final StockService stockService;
@@ -36,7 +42,21 @@ public class ControllerStock {
 	}
 	
 	@GetMapping("/stocks")
-	public ResponseEntity<?> getAllStocks(@RequestParam("pageNum") Optional<String> pageNumParam, @RequestParam("pageSize") Optional<String> pageSizeParam){
+	@Operation(summary = "Obtener todas las acciones de forma paginada",
+	description = "Devuelve N acciones dependiendo la página indicada y la cantidad de acciones por página que indiquemos en los parámetros")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Acciones devueltas con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"), 
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> getAllStocks(@Parameter(description = "Número de la página",
+														example = "1",
+														required = true) @RequestParam("pageNum") Optional<String> pageNumParam,
+
+										@Parameter(description = "Número de elementos de la página",
+														example = "6",
+														required = true) @RequestParam("pageSize") Optional<String> pageSizeParam){
 		
 		String pageNumString = pageNumParam.orElseThrow(() -> new IllegalArgumentException("No se ha enviado el número de la página"));
 		String pageSizeString = pageSizeParam.orElseThrow(() -> new IllegalArgumentException("No se ha enviado el tamaño de la página"));
@@ -59,7 +79,18 @@ public class ControllerStock {
 	}
 	
 	@GetMapping("/stock/{id}")
-	public ResponseEntity<?> getStockById(@PathVariable("id") String idParam){
+	@Operation(summary = "Devuelve la acción cuyo id es pasado por parámetro",
+	description = "Este endpoint devuelve la acción cuyo id es pasado por parámetro")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Acción devuelta con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> getStockById( @Parameter(description = "Id de la acción",
+			example = "1",
+			required = true)@PathVariable("id") String idParam){
 		
 		Long idStock = Long.parseLong(idParam);
 		Stock stock = this.stockService.getStockById(idStock);
@@ -71,7 +102,19 @@ public class ControllerStock {
 	}
 
 	@PutMapping("/stock/edit/{id}")
-	public ResponseEntity<?> editStock(@Valid @RequestBody UpsertStockRequest request, BindingResult bindingResult, @PathVariable("id") String idParam){
+	@Operation(summary = "Edición de la acción",
+	description = "Este endpoint edita la acción cuyo Id es pasado por parámetro")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Acción editada con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> editStock(@Valid @RequestBody UpsertStockRequest request, BindingResult bindingResult, @Parameter(description = "Id de la acción",
+			example = "1",
+			required = true)@PathVariable("id") String idParam){
 		
 		if(bindingResult.hasErrors()) {
 			List<String> errors = bindingResult.getFieldErrors()
@@ -88,13 +131,35 @@ public class ControllerStock {
 	}
 	
 	@DeleteMapping("/stock/delete/{id}")
-	public ResponseEntity<?> deleteStock(@PathVariable("id") String idParam){
+	@Operation(summary = "Eliminación de una acción",
+	description = "Este endpoint elimina de la base de datos la acción cuyo Id es pasado por parámetro")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Acción eliminada con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> deleteStock(@Parameter(description = "Id de la acción",
+			example = "1",
+			required = true)@PathVariable("id") String idParam){
 		Long idStock = Long.parseLong(idParam);
 		this.stockService.deleteStockById(idStock);
 		return ResponseEntity.ok().body(Map.of("message", "La acción con id " + idStock + " ha sido eliminado con éxito"));
 	}
 	
 	@PostMapping("/stock/create")
+	@Operation(summary = "Registro de una acción",
+	description = "Este endpoint registra una acción")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "201", description = "Acción registrada con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
 	public ResponseEntity<?> createStock(@Valid @RequestBody UpsertStockRequest request, BindingResult bindingResult){
 		
 		if(bindingResult.hasErrors()) {

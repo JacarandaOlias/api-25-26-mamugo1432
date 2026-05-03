@@ -24,9 +24,15 @@ import es.api.analistock.exception.user.UserException;
 import es.api.analistock.dto.advice.GetAdvicesResponse;
 import es.api.analistock.model.Advice;
 import es.api.analistock.service.AdviceService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 
 @RestController
+@Tag(name = "Consejos", description = "Operaciones para gestionar las consejos de los autores.")
 public class ControllerAdvice {
 
 	private final AdviceService adviceService;
@@ -36,7 +42,24 @@ public class ControllerAdvice {
 	}
 	
 	@GetMapping("/advices")
-	public ResponseEntity<?> getAllAdvices(@RequestParam("pageNum") Optional<String> pageNumParam, @RequestParam("pageSize") Optional<String> pageSizeParam){
+	@Operation(summary = "Obtener todos los consejos de forma paginada",
+	description = "Devuelve N consejos dependiendo la página indicada y la cantidad de consejos por página que indiquemos en los parámetros")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Consejos devueltos con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"), 
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	
+	public ResponseEntity<?> getAllAdvices(
+			@Parameter(description = "Número de la página",
+						example = "1",
+						required = true) @RequestParam("pageNum") Optional<String> pageNumParam,
+			
+			@Parameter(description = "Número de elementos de la página",
+			example = "6",
+			required = true) @RequestParam("pageSize") Optional<String> pageSizeParam){
 		
 		String pageNumString = pageNumParam.orElseThrow(() -> new IllegalArgumentException("No se ha enviado el número de la página"));
 		String pageSizeString = pageSizeParam.orElseThrow(() -> new IllegalArgumentException("No se ha enviado el tamaño de la página"));
@@ -62,7 +85,18 @@ public class ControllerAdvice {
 	}
 	
 	@GetMapping("/advices/{id}")
-	public ResponseEntity<?> getAllAdvices(@PathVariable("id") String idAdviceParam){
+	@Operation(summary = "Devuelve el consejo cuyo id es pasado por parámetro",
+	description = "Este endpoint devuelve el consejo cuyo id es pasado por parámetro")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Consejo devuelto con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> getAdviceById(@Parameter(description = "Id del consejo",
+			example = "1",
+			required = true)@PathVariable("id") String idAdviceParam){
 		
 		Long idAdvice = Long.parseLong(idAdviceParam);
 		
@@ -77,7 +111,19 @@ public class ControllerAdvice {
 	}
 	
 	@PutMapping("/advices/edit/{id}")
-	public ResponseEntity<?> editAdvice(@Valid @RequestBody UpsertAdviceRequest request, BindingResult bindingResult, @PathVariable("id") String idParam){
+	@Operation(summary = "Edición de un consejo",
+	description = "Este endpoint edita el consejo cuyo Id es pasado por parámetro")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Consejo editado con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> editAdvice(@Valid @RequestBody UpsertAdviceRequest request, BindingResult bindingResult, @Parameter(description = "Id del consejo",
+			example = "1",
+			required = true)@PathVariable("id") String idParam){
 		
 		if(bindingResult.hasErrors()) {
 			List<String> errors = bindingResult.getFieldErrors()
@@ -94,13 +140,36 @@ public class ControllerAdvice {
 	}
 	
 	@DeleteMapping("/advices/delete/{id}")
-	public ResponseEntity<?> deleteAdvice(@PathVariable("id") String idParam){
+	@Operation(summary = "Eliminación de un consejo",
+	description = "Este endpoint elimina de la base de datos el consejo cuyo Id es pasado por parámetro")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Consejo eliminado con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> deleteAdvice(@Parameter(description = "Id del consejo",
+			example = "1",
+			required = true)@PathVariable("id") String idParam){
+		
 		Long idAdvice = Long.parseLong(idParam);
 		this.adviceService.deleteAdvice(idAdvice);
 		return ResponseEntity.ok().body(Map.of("message", "El consejo con id " + idAdvice + " ha sido eliminado con éxito"));
 	}
 	
 	@PostMapping("/advices/create")
+	@Operation(summary = "Registro de un consejo",
+	description = "Este endpoint registra un consejo")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "201", description = "Consejo registrado con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
 	public ResponseEntity<?> createAdvice(@Valid @RequestBody UpsertAdviceRequest request, BindingResult bindingResult){
 		
 
@@ -120,7 +189,19 @@ public class ControllerAdvice {
 	}
 	
 	@GetMapping("/advices/check-phrase")
-	public ResponseEntity<?> checkPrhase(@RequestParam Optional<String> phraseParam){
+	@Operation(summary = "Comprobación de una frase",
+	description = "Este endpoint comprueba si la frase que se le ha proporcionado por parámetros existe o no")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Devuelve la comprobación de si existe la frase"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> checkPrhase(@Parameter(description = "Frase a comprobar",
+			example = "La perseverancia es la clave del éxito.",
+			required = true)@RequestParam Optional<String> phraseParam){
 		
 		String phrase = phraseParam.orElseThrow(() -> new IllegalArgumentException("No se ha proporcionado la frase"));
 		

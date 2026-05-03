@@ -26,9 +26,15 @@ import es.api.analistock.exception.DatabaseException;
 import es.api.analistock.exception.user.UserException;
 import es.api.analistock.model.User;
 import es.api.analistock.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
+@Tag(name = "Usuarios", description = "Operaciones para gestionar las usuarios de la aplicación.")
 public class ControllerUser {
 
 	private final UserService userService;
@@ -39,7 +45,21 @@ public class ControllerUser {
 	
 	
 	@GetMapping("/users")
-	public ResponseEntity<?> getUsers(@RequestParam("pageNum") Optional<String> pageNumParam, @RequestParam("pageSize") Optional<String> pageSizeParam) throws IllegalArgumentException, NumberFormatException, DatabaseException{
+	@Operation(summary = "Obtener todas los usuarios de forma paginada",
+	description = "Devuelve N usuarios dependiendo la página indicada y la cantidad de usuarios por página que indiquemos en los parámetros")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Usuarios devueltos con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> getUsers( @RequestParam("pageNum") Optional<String> pageNumParam,
+
+@Parameter(description = "Número de elementos de la página",
+			example = "6",
+			required = true) @RequestParam("pageSize") Optional<String> pageSizeParam) throws IllegalArgumentException, NumberFormatException, DatabaseException{
 		
 			String pageNumString = pageNumParam.orElseThrow(() -> new IllegalArgumentException("No se ha enviado el número de la página"));
 			String pageSizeString = pageSizeParam.orElseThrow(() -> new IllegalArgumentException("No se ha enviado el tamaño de la página"));
@@ -61,7 +81,18 @@ public class ControllerUser {
 	}
 	
 	@GetMapping("/users/{id}")
-	public ResponseEntity<?> getUserById(@PathVariable("id") String idUserParam) {
+	@Operation(summary = "Devuelve el usuario cuyo id es pasado por parámetro",
+	description = "Este endpoint devuelve el usuario cuyo id es pasado por parámetro")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Usuario devuelto con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> getUserById(@Parameter(description = "Id del usuario",
+			example = "1",
+			required = true)@PathVariable("id") String idUserParam) {
 		
 			Long idUser = Long.parseLong(idUserParam);
 			User user = this.userService.getUserById(idUser);
@@ -71,8 +102,21 @@ public class ControllerUser {
 			
 	}
 	
+	
+	//Endpoint no implementado en el Frontend por limitaciones en el envío de correos
 	@PatchMapping("/users/editPassword/{id}")
-	public ResponseEntity<?> changePasswordUser(@PathVariable("id") String idUserParam,  @Valid @RequestBody EditPasswordRequest request, BindingResult bindingResult){
+	@Operation(summary = "Edición de contraseña",
+	description = "Este endpoint devuelve si la contraseña ha podido cambiarse para el usuario pasado por parámetros")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Comprobación de si la contraseña ha podido cambiarse devuelto con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> changePasswordUser(@Parameter(description = "Id del usuario",
+			example = "1",
+			required = true)@PathVariable("id") String idUserParam,  @Valid @RequestBody EditPasswordRequest request, BindingResult bindingResult){
 		
 		
 		if(bindingResult.hasErrors()) {
@@ -94,7 +138,19 @@ public class ControllerUser {
 	
 	
 	@DeleteMapping("/users/delete/{id}")
-	public ResponseEntity<?> deleteUser(@PathVariable("id") String idParam){
+	@Operation(summary = "Eliminación de un usuario",
+	description = "Este endpoint elimina de la base de datos el usuario cuyo Id es pasado por parámetro")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Usuario eliminado con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> deleteUser(@Parameter(description = "Id del usuario",
+			example = "1",
+			required = true)@PathVariable("id") String idParam){
 		
 		Long id = Long.parseLong(idParam);
 		this.userService.deleteUser(id);
@@ -103,7 +159,19 @@ public class ControllerUser {
 	}
 	
 	@PutMapping("/users/edit/{id}")
-	public ResponseEntity<?> editUser(@PathVariable("id") String idParam, @Valid @RequestBody EditUserRequest editUserInfo, BindingResult bindingResult){
+	@Operation(summary = "Edición del usuario",
+	description = "Este endpoint edita el usuario cuyo Id es pasado por parámetro")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Acción editada con éxito"),
+			@ApiResponse(responseCode = "400", description = "Petición no válida"),
+			@ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+			@ApiResponse(responseCode = "403", description = "Rol del usuario no válido"),
+			@ApiResponse(responseCode = "405", description = "Método no soportado"), 
+			@ApiResponse(responseCode = "500", description = "Error interno del servidor")
+			})
+	public ResponseEntity<?> editUser(@Parameter(description = "Id del usuario",
+			example = "1",
+			required = true)@PathVariable("id") String idParam, @Valid @RequestBody EditUserRequest editUserInfo, BindingResult bindingResult){
 		
 		if(bindingResult.hasErrors()) {
 			List<String> errors = bindingResult.getFieldErrors()
