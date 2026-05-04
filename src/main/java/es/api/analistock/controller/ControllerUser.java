@@ -16,10 +16,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;	
-import es.api.analistock.dto.pagination.PaginationGETRequest;
+import es.api.analistock.dto.pagination.PaginationGETResponse;
 import es.api.analistock.dto.user.EditPasswordRequest;
 import es.api.analistock.dto.user.EditUserRequest;
-import es.api.analistock.dto.user.GetUserByIdRequest;
+import es.api.analistock.dto.user.GetUserByIdResponse;
 import es.api.analistock.dto.user.UserDTO;
 import es.api.analistock.dto.userAuth.RegisterRequest;
 import es.api.analistock.exception.DatabaseException;
@@ -72,10 +72,10 @@ public class ControllerUser {
 			
 			Page<User> pageUsers = userService.findAll(pageNum, pageSize);
 			
-			List<GetUserByIdRequest> content = pageUsers.toList().stream().map(user -> new GetUserByIdRequest(user.getIdUser(), user.getUsername(), user.getFullName(), user.getAge(),
+			List<GetUserByIdResponse> content = pageUsers.toList().stream().map(user -> new GetUserByIdResponse(user.getIdUser(), user.getUsername(), user.getFullName(), user.getAge(),
 					user.getEmail(), user.getSex())).toList();
 			
-			PaginationGETRequest response = new PaginationGETRequest(pageSize, pageNum, pageUsers.getTotalElements(), content);
+			PaginationGETResponse response = new PaginationGETResponse(pageSize, pageNum, pageUsers.getTotalElements(), content);
 			return ResponseEntity.ok(response);
 			
 	}
@@ -96,7 +96,7 @@ public class ControllerUser {
 		
 			Long idUser = Long.parseLong(idUserParam);
 			User user = this.userService.getUserById(idUser);
-			GetUserByIdRequest response = new GetUserByIdRequest(user.getIdUser(), user.getUsername(), user.getFullName(), user.getAge(),
+			GetUserByIdResponse response = new GetUserByIdResponse(user.getIdUser(), user.getUsername(), user.getFullName(), user.getAge(),
 											user.getEmail(), user.getSex());
 			return ResponseEntity.ok(response);
 			
@@ -183,7 +183,7 @@ public class ControllerUser {
 		
 		Long id = Long.parseLong(idParam);
 		User user = this.userService.editUser(id, editUserInfo);
-		GetUserByIdRequest response = new GetUserByIdRequest(user.getIdUser(),user.getUsername(), user.getFullName(), user.getAge(),
+		GetUserByIdResponse response = new GetUserByIdResponse(user.getIdUser(),user.getUsername(), user.getFullName(), user.getAge(),
 				user.getEmail(), user.getSex());
 		
 		return ResponseEntity.ok().body(response);

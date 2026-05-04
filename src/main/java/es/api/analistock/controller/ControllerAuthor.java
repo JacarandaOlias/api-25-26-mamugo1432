@@ -21,7 +21,7 @@ import es.api.analistock.dto.advice.GetAdvicesResponse;
 import es.api.analistock.dto.advice.UpsertAdviceResponse;
 import es.api.analistock.dto.author.GetAuthorResponse;
 import es.api.analistock.dto.author.UpsertAuthorRequest;
-import es.api.analistock.dto.pagination.PaginationGETRequest;
+import es.api.analistock.dto.pagination.PaginationGETResponse;
 import es.api.analistock.exception.advice.AdviceException;
 import es.api.analistock.exception.author.AuthorException;
 import es.api.analistock.model.Advice;
@@ -80,7 +80,7 @@ public class ControllerAuthor {
 													author.getFullName(), author.getJob());
 		}).toList();
 		
-		PaginationGETRequest response = new PaginationGETRequest(pageSize, pageNum, pageAuthors.getTotalElements(), content);
+		PaginationGETResponse response = new PaginationGETResponse(pageSize, pageNum, pageAuthors.getTotalElements(), content);
 		
 		return ResponseEntity.ok(response);
 	}

@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.api.analistock.dto.advice.UpsertAdviceRequest;
 import es.api.analistock.dto.advice.UpsertAdviceResponse;
-import es.api.analistock.dto.pagination.PaginationGETRequest;
+import es.api.analistock.dto.pagination.PaginationGETResponse;
 import es.api.analistock.exception.advice.AdviceException;
 import es.api.analistock.exception.user.UserException;
 import es.api.analistock.dto.advice.GetAdvicesResponse;
@@ -79,7 +79,7 @@ public class ControllerAdvice {
 			return adviceResponse;
 		}).toList();
 		
-		PaginationGETRequest response = new PaginationGETRequest(pageSize, pageNum, pageAdvice.getTotalElements(), content);
+		PaginationGETResponse response = new PaginationGETResponse(pageSize, pageNum, pageAdvice.getTotalElements(), content);
 		
 		return ResponseEntity.ok(response);
 	}

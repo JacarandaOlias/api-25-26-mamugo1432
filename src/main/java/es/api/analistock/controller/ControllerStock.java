@@ -16,9 +16,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.api.analistock.dto.pagination.PaginationGETRequest;
+import es.api.analistock.dto.pagination.PaginationGETResponse;
 import es.api.analistock.dto.stock.GetAllStocksResponse;
-import es.api.analistock.dto.stock.GetStockByIdRequest;
+import es.api.analistock.dto.stock.GetStockByIdResponse;
 import es.api.analistock.dto.stock.UpsertStockRequest;
 import es.api.analistock.dto.stock.UpsertStockResponse;
 import es.api.analistock.exception.stock.StockException;
@@ -73,7 +73,7 @@ public class ControllerStock {
 			 new GetAllStocksResponse(stock.getCompanyName(), stock.getCompanyTicket(), stock.getIdStock(), stock.getRiskScore())
 		).toList();
 		
-		PaginationGETRequest response = new PaginationGETRequest(pageSize, pageNum, pageStocks.getTotalElements(), content);
+		PaginationGETResponse response = new PaginationGETResponse(pageSize, pageNum, pageStocks.getTotalElements(), content);
 		
 		return ResponseEntity.ok(response);
 	}
@@ -94,7 +94,7 @@ public class ControllerStock {
 		
 		Long idStock = Long.parseLong(idParam);
 		Stock stock = this.stockService.getStockById(idStock);
-		GetStockByIdRequest response = new GetStockByIdRequest(stock.getIdStock(), stock.getRiskScore(), stock.getPeRatio(), stock.getPbRatio(), stock.getNetProfitMargin(), stock.getDebtEquity(),
+		GetStockByIdResponse response = new GetStockByIdResponse(stock.getIdStock(), stock.getRiskScore(), stock.getPeRatio(), stock.getPbRatio(), stock.getNetProfitMargin(), stock.getDebtEquity(),
 																stock.getFreeCashFlow(), stock.getSolvencyRatio(), stock.getCurrencyRatio(), stock.getDividendYield(),
 																stock.getDividendPayoutRatio(), stock.getDate(), stock.getFinancialYear(), stock.getSector(), stock.getCompanyName(),
 																stock.getCompanyTicket());

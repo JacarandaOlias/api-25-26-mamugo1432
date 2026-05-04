@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 
 import es.api.analistock.dto.user.EditPasswordRequest;
 import es.api.analistock.dto.user.EditUserRequest;
-import es.api.analistock.dto.user.GetUserByIdRequest;
+import es.api.analistock.dto.user.GetUserByIdResponse;
 import es.api.analistock.dto.user.UserDTO;
 import es.api.analistock.dto.userAuth.RegisterRequest;
 import es.api.analistock.exception.DatabaseException;
