@@ -21,7 +21,7 @@ public record UpsertStockResponse(
 
 		Double debtEquity,
 
-		Double freeChashFlow,
+		Double freeCashFlow,
 
 		Double solvencyRatio,
 

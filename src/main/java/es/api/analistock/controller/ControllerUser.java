@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,8 +19,6 @@ import es.api.analistock.dto.pagination.PaginationGETResponse;
 import es.api.analistock.dto.user.EditPasswordRequest;
 import es.api.analistock.dto.user.EditUserRequest;
 import es.api.analistock.dto.user.GetUserByIdResponse;
-import es.api.analistock.dto.user.UserDTO;
-import es.api.analistock.dto.userAuth.RegisterRequest;
 import es.api.analistock.exception.DatabaseException;
 import es.api.analistock.exception.user.UserException;
 import es.api.analistock.model.User;
